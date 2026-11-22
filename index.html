@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legacy Creations — Handcrafted Arts, Crafts &amp; Boutique Apparel</title>
+  <meta name="description" content="Legacy Creations — Handcrafted arts and crafts, boutique apparel, and personalized custom heirloom pieces made with love." />
+  <link rel="icon" type="image/png" href="assets/logo-monogram.png" />
+
+  <!-- Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Announcement Strip -->
+  <div class="announcement-bar">
+    <span>
+      <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+      </svg>
+      <span id="announcementText">Handmade in small batches • Custom orders &amp; personalized gifts now open</span>
+      <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+      </svg>
+    </span>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a href="#top" class="brand-link" aria-label="Legacy Creations Home">
+        <img src="assets/logo-monogram.png" alt="LC botanical monogram" class="brand-monogram" />
+        <div class="brand-wordmark">
+          <span class="name"><span>Legacy</span> Creations</span>
+          <span class="sub">Arts • Crafts • Apparel</span>
+        </div>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="#collections">Collections</a></li>
+          <li><a href="#catalog">Catalog</a></li>
+          <li><a href="#shop-links">Shop &amp; Socials</a></li>
+          <li><a href="#custom-orders">Custom Orders</a></li>
+          <li><a href="#our-story">Our Story</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#custom-orders" class="btn btn-primary nav-cta">Request Custom Piece</a>
+        <button class="mobile-menu-btn" id="mobileMenuOpen" aria-label="Open menu" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-nav" id="mobileNav" aria-hidden="true">
+    <div class="mobile-nav-panel">
+      <div class="mobile-nav-header">
+        <span class="eyebrow" style="margin-bottom:0;">Legacy Creations</span>
+        <button class="modal-close" style="position:static;" id="mobileMenuClose" aria-label="Close menu">&times;</button>
+      </div>
+      <div class="mobile-nav-links">
+        <a href="#collections">Collections</a>
+        <a href="#catalog">Catalog &amp; Lookbook</a>
+        <a href="#shop-links">Shop &amp; Socials</a>
+        <a href="#custom-orders">Custom Orders</a>
+        <a href="#our-story">Our Story</a>
+        <a href="#markets">Local Markets</a>
+      </div>
+      <a href="#custom-orders" class="btn btn-primary" style="margin-top:auto;">Request Custom Piece</a>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <img src="assets/logo-full.png" alt="Legacy Creations botanical logo" class="hero-logo-lockup" />
+          <h1>Handcrafted Goods &amp; <em>Boutique Apparel</em> Made to Be Treasured</h1>
+          <p class="hero-lead">
+            Welcome to Legacy Creations — a cozy studio blending one-of-a-kind handmade arts and crafts with thoughtfully designed clothing and personalized heirloom gifts.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#catalog" class="btn btn-primary">Explore the Catalog</a>
+            <a href="#custom-orders" class="btn btn-secondary">Request a Custom Order</a>
+          </div>
+
+          <div class="hero-quick-links" id="heroQuickLinks">
+            <span class="hero-quick-links-label">Also Find Us On</span>
+            <!-- Populated dynamically from data/site-data.js -->
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-frame">
+            <img src="assets/images/hero-atelier.jpg" alt="Legacy Creations studio table with handmade crafts, ceramics, and boutique apparel" />
+          </div>
+          <div class="hero-floating-card">
+            <strong>Crafted with Care</strong>
+            <span>Small-batch boutique clothing, botanical decor &amp; custom keepsakes made to order.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Botanical Divider -->
+    <div class="botanical-divider" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+      </svg>
+    </div>
+
+    <!-- Three Pillar Collections -->
+    <section class="section" id="collections">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="eyebrow">
+            <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+            What We Create
+          </span>
+          <h2>Three Pillars of Handmade Craft</h2>
+          <p>Explore our studio collections — click any category below to browse featured pieces in our lookbook.</p>
+        </div>
+
+        <div class="collections-grid">
+          <article class="collection-card reveal" data-jump-filter="crafts" tabindex="0" role="button">
+            <div class="collection-media">
+              <img src="assets/images/crafts-feature.jpg" alt="Handmade arts and crafts collection" />
+            </div>
+            <div class="collection-body">
+              <span class="collection-tag">Home &amp; Studio</span>
+              <h3>Arts &amp; Crafts</h3>
+              <p>Pressed-flower art, wood-burned serving boards, hand-poured stoneware candles, and warm botanical decor.</p>
+              <span class="collection-link">
+                Browse Arts &amp; Crafts
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </span>
+            </div>
+          </article>
+
+          <article class="collection-card reveal" data-jump-filter="clothing" tabindex="0" role="button">
+            <div class="collection-media">
+              <img src="assets/images/clothing-feature.jpg" alt="Boutique clothing and embroidered apparel" />
+            </div>
+            <div class="collection-body">
+              <span class="collection-tag">Wearable Art</span>
+              <h3>Clothing &amp; Apparel</h3>
+              <p>Botanical-embroidered sweatshirts, washed-linen tunics, and small-batch boutique pieces designed for comfort.</p>
+              <span class="collection-link">
+                Browse Apparel
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </span>
+            </div>
+          </article>
+
+          <article class="collection-card reveal" data-jump-filter="custom" tabindex="0" role="button">
+            <div class="collection-media">
+              <img src="assets/images/custom-feature.jpg" alt="Custom personalized heirloom gifts" />
+            </div>
+            <div class="collection-body">
+              <span class="collection-tag">Made Just for You</span>
+              <h3>Custom &amp; Gifts</h3>
+              <p>Monogrammed textiles, personalized family keepsakes, bridal gifts, and bespoke colorways crafted to your story.</p>
+              <span class="collection-link">
+                Explore Custom Pieces
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Catalog & Lookbook -->
+    <section class="section section-alt" id="catalog">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="eyebrow">
+            <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+            Catalog &amp; Lookbook
+          </span>
+          <h2>Featured Studio Pieces</h2>
+          <p>Tap any creation for sizing, materials, and shop links — or click <strong>Inquire</strong> to request a custom version or reserve a piece directly.</p>
+        </div>
+
+        <div class="catalog-controls" role="tablist" aria-label="Filter catalog by category">
+          <button class="filter-pill active" data-filter="all" role="tab" aria-selected="true">All Pieces</button>
+          <button class="filter-pill" data-filter="crafts" role="tab" aria-selected="false">Arts &amp; Crafts</button>
+          <button class="filter-pill" data-filter="clothing" role="tab" aria-selected="false">Clothing &amp; Apparel</button>
+          <button class="filter-pill" data-filter="custom" role="tab" aria-selected="false">Custom &amp; Gifts</button>
+        </div>
+
+        <div class="catalog-grid" id="catalogGrid">
+          <!-- Rendered dynamically from data/site-data.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Shop & Social Links Hub -->
+    <section class="section" id="shop-links">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="eyebrow">
+            <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+            Shop &amp; Connect
+          </span>
+          <h2>Where to Find Legacy Creations</h2>
+          <p>Shop ready-to-ship favorites online, follow along for studio previews, or join our boutique community for seasonal drops.</p>
+        </div>
+
+        <div class="shop-links-grid" id="shopLinksGrid">
+          <!-- Rendered dynamically from data/site-data.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom Orders & Inquiry Form -->
+    <section class="section section-alt" id="custom-orders">
+      <div class="container custom-order-grid">
+        <div class="reveal">
+          <span class="eyebrow">
+            <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+            Custom Commissions &amp; Orders
+          </span>
+          <h2 style="font-size: clamp(2rem, 3.6vw, 2.9rem); margin-bottom: 0.9rem;">Have Something Special in Mind?</h2>
+          <p style="color: var(--ink-secondary); margin: 0;">
+            Whether you'd like to personalize a piece from our lookbook, order matching apparel for an event, or commission a meaningful handmade gift, we'd love to bring it to life.
+          </p>
+
+          <div class="custom-steps">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div>
+                <h4>Share Your Vision</h4>
+                <p>Tell us what you're looking for — colors, sizing, wording, or occasion date.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div>
+                <h4>Personal Quote &amp; Proof</h4>
+                <p>We'll reply within 1–2 business days with pricing, fabric/material options, and timeline.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div>
+                <h4>Handcrafted &amp; Delivered</h4>
+                <p>Once approved, your piece is crafted by hand and prepared for local pickup or shipping.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="direct-contact-box">
+            <strong>Prefer to reach out directly?</strong>
+            Email us anytime at <a id="directEmailLink" href="mailto:hello@legacycreations.example.com">hello@legacycreations.example.com</a> or send a DM on Instagram or Facebook.
+          </div>
+        </div>
+
+        <div class="inquiry-card reveal">
+          <form id="inquiryForm" novalidate>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="inqName">Your Name *</label>
+                <input type="text" id="inqName" name="name" placeholder="Jane Doe" required />
+              </div>
+
+              <div class="form-group">
+                <label for="inqEmail">Email Address *</label>
+                <input type="email" id="inqEmail" name="email" placeholder="jane@example.com" required />
+              </div>
+
+              <div class="form-group">
+                <label for="inqCategory">Category</label>
+                <select id="inqCategory" name="category">
+                  <option value="Arts & Crafts">Arts &amp; Crafts</option>
+                  <option value="Clothing & Apparel">Clothing &amp; Apparel</option>
+                  <option value="Custom / Personalized Gift">Custom / Personalized Gift</option>
+                  <option value="General Question / Bulk Order">General Question / Event Order</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="inqTimeline">Needed By (Optional)</label>
+                <input type="text" id="inqTimeline" name="timeline" placeholder="e.g. Mid-December, Flexible" />
+              </div>
+
+              <div class="form-group full">
+                <label for="inqItem">Item or Idea of Interest</label>
+                <input type="text" id="inqItem" name="item" placeholder="e.g. Wildflower Embroidered Crewneck (Size M) or Custom Gift Set" />
+              </div>
+
+              <div class="form-group full">
+                <label for="inqDetails">Tell Us About Your Request *</label>
+                <textarea id="inqDetails" name="details" placeholder="Share colors, sizes, personalization wording, or any questions you have..." required></textarea>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <span class="form-note">* No payment required to inquire.</span>
+              <button type="submit" class="btn btn-primary">Send Inquiry</button>
+            </div>
+          </form>
+
+          <!-- Friendly Confirmation State -->
+          <div class="inquiry-success" id="inquirySuccess" aria-live="polite">
+            <div class="inquiry-success-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h3>Thank You for Reaching Out!</h3>
+            <p>Your inquiry draft is ready. You can open it directly in your email app or copy the details to send via message.</p>
+            <div class="inquiry-summary-box" id="inquirySummaryText"></div>
+            <div class="inquiry-success-actions">
+              <a href="#" id="mailtoDraftBtn" class="btn btn-primary">Open in Email App</a>
+              <button type="button" id="copyInquiryBtn" class="btn btn-secondary">Copy Inquiry Text</button>
+              <button type="button" id="resetInquiryBtn" class="btn btn-ghost">Start Another Inquiry</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Our Story -->
+    <section class="section" id="our-story">
+      <div class="container story-grid">
+        <div class="story-media reveal">
+          <div class="story-photo">
+            <img src="assets/images/custom-feature.jpg" alt="Inside the Legacy Creations studio" />
+          </div>
+          <div class="story-seal" aria-hidden="true">
+            <img src="assets/logo-monogram.png" alt="" />
+          </div>
+        </div>
+
+        <div class="story-content reveal">
+          <span class="eyebrow">
+            <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+            Our Story
+          </span>
+          <h2>Crafted by Hand, Inspired by Warmth &amp; Tradition</h2>
+          <p>
+            Legacy Creations began with a simple love for making beautiful, enduring things by hand — pieces that bring warmth into a home and joy into everyday wardrobes.
+          </p>
+          <p>
+            Every craft piece and garment is thoughtfully curated, stitched, pressed, or finished in small batches. Because we believe the best gifts and keepsakes carry a personal touch, we welcome custom requests and love working directly with our customers.
+          </p>
+
+          <div class="story-values">
+            <div class="value-pill">
+              <strong>Small Batch</strong>
+              <span>Made slowly with careful attention to detail</span>
+            </div>
+            <div class="value-pill">
+              <strong>Personal Touch</strong>
+              <span>Custom colors, monograms &amp; gift wrapping</span>
+            </div>
+            <div class="value-pill">
+              <strong>Heirloom Quality</strong>
+              <span>Natural fabrics, solid woods &amp; timeless design</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Local Markets & Pop-Ups -->
+    <section class="section section-alt" id="markets">
+      <div class="container">
+        <div class="section-heading reveal">
+          <span class="eyebrow">
+            <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+            Shop In Person
+          </span>
+          <h2>Upcoming Local Markets &amp; Pop-Ups</h2>
+          <p>Come feel the fabrics, browse one-of-a-kind crafts not listed online, and say hello in person.</p>
+        </div>
+
+        <div class="markets-list" id="marketsList">
+          <!-- Rendered dynamically from data/site-data.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-brand-row">
+            <div class="footer-monogram-badge">
+              <img src="assets/logo-monogram.png" alt="Legacy Creations monogram" />
+            </div>
+            <h3>Legacy Creations</h3>
+          </div>
+          <p id="footerTagline">Handcrafted arts, crafts &amp; boutique apparel made to be treasured.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#collections">Collections</a></li>
+            <li><a href="#catalog">Catalog &amp; Lookbook</a></li>
+            <li><a href="#custom-orders">Custom Orders</a></li>
+            <li><a href="#our-story">Our Story</a></li>
+            <li><a href="#markets">Local Markets</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Shop &amp; Follow</h4>
+          <ul id="footerShopLinks">
+            <!-- Populated from data/site-data.js -->
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <span id="currentYear"></span> Legacy Creations. All rights reserved.</span>
+        <span id="footerLocation">Handcrafted with love • Local pickup &amp; nationwide shipping</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Product Quick-View Modal -->
+  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <button class="modal-close" id="modalClose" aria-label="Close product details">&times;</button>
+      <div class="modal-media">
+        <img id="modalImage" src="" alt="" />
+      </div>
+      <div class="modal-body">
+        <span class="eyebrow" id="modalCategory" style="margin-bottom: 0;"></span>
+        <h3 id="modalTitle"></h3>
+        <div class="modal-price" id="modalPrice"></div>
+        <p class="modal-desc" id="modalDetails"></p>
+        <div class="modal-specs">
+          <div><strong>Materials &amp; Sizing:</strong> <span id="modalMaterials"></span></div>
+          <div><strong>Availability:</strong> <span id="modalAvailability"></span></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="modalInquireBtn">Inquire / Order Custom</button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="modalShopBtn">View in Online Shop</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/site-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
