@@ -11,6 +11,18 @@ const SITE_CONFIG = {
   announcement: "Handmade in small batches • Custom orders & personalized gifts now open",
   contactEmail: "creations@legacycomputingservices.com",
   location: "Bel Air, Maryland • Local pickup & nationwide shipping",
+  payments: {
+    onlineCheckoutEnabled: true,
+    venmoHandle: "@LegacyBrands",
+    venmoUrl: "https://venmo.com/u/LegacyBrands",
+    localPickupEnabled: true,
+    localPickupLabel: "Local Pickup (Bel Air, MD) — Free",
+    shippingEnabled: true,
+    flatShippingRate: 8,
+    freeShippingOver: 75,
+    taxEnabled: false,
+    taxRatePercent: 6
+  },
   shopLinks: [
     {
       name: "Etsy Shop",

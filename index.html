@@ -267,6 +267,16 @@
             <strong>Prefer to reach out directly?</strong>
             Email us anytime at <a id="directEmailLink" href="mailto:hello@legacycreations.example.com">hello@legacycreations.example.com</a> or send a DM on Instagram or Facebook.
           </div>
+
+          <div class="payment-methods-box">
+            <strong>Simple &amp; Secure Payment Options</strong>
+            <div class="payment-pills">
+              <span class="payment-pill">PayPal</span>
+              <span class="payment-pill">Venmo (<a id="acceptedVenmoLink" href="https://venmo.com/u/LegacyBrands" target="_blank" rel="noopener noreferrer">@LegacyBrands</a>)</span>
+              <span class="payment-pill">Debit / Credit Card</span>
+            </div>
+            <p class="payment-note">Tap <strong>Buy Now</strong> on any ready-priced piece for instant checkout, or submit a custom request for a tailored invoice.</p>
+          </div>
         </div>
 
         <div class="inquiry-card reveal">
@@ -490,9 +500,80 @@
           <div><strong>Availability:</strong> <span id="modalAvailability"></span></div>
         </div>
         <div class="modal-actions">
-          <button type="button" class="btn btn-primary" id="modalInquireBtn">Inquire / Order Custom</button>
+          <button type="button" class="btn btn-primary" id="modalBuyBtn">Buy Now &mdash; PayPal / Venmo / Card</button>
+          <button type="button" class="btn btn-secondary" id="modalInquireBtn">Inquire / Order Custom</button>
           <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="modalShopBtn">View in Online Shop</a>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instant Checkout Modal -->
+  <div class="modal-backdrop" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="chkTitle" aria-hidden="true">
+    <div class="modal-dialog checkout-dialog">
+      <button class="modal-close" id="chkClose" aria-label="Close checkout">&times;</button>
+      <div class="checkout-left">
+        <span class="eyebrow" style="margin-bottom: 0.6rem;">Secure Instant Checkout</span>
+        <div class="checkout-item-preview">
+          <img id="chkImage" src="" alt="" />
+          <div>
+            <span class="product-cat" id="chkCategory"></span>
+            <h3 id="chkTitle"></h3>
+            <div class="modal-price" id="chkUnitPrice"></div>
+          </div>
+        </div>
+        <div class="checkout-summary-box">
+          <div class="checkout-summary-row"><span>Item Subtotal</span><strong id="chkSubtotal">$0.00</strong></div>
+          <div class="checkout-summary-row"><span>Shipping</span><strong id="chkShipping">Free</strong></div>
+          <div class="checkout-summary-row" id="chkTaxRow" style="display: none;"><span>Estimated Tax</span><strong id="chkTax">$0.00</strong></div>
+          <div class="checkout-summary-total"><span>Total</span><strong id="chkTotal">$0.00</strong></div>
+        </div>
+        <p class="checkout-venmo-note">Next step opens our secure Legacy Brands checkout where you can pay with <strong>PayPal, Venmo (<a id="chkVenmoLink" href="https://venmo.com/u/LegacyBrands" target="_blank" rel="noopener noreferrer">@LegacyBrands</a>), or Card</strong> and receive an instant receipt.</p>
+      </div>
+      <div class="checkout-right">
+        <form id="checkoutForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="chkQty">Quantity</label>
+              <input type="number" id="chkQty" min="1" max="10" value="1" required />
+            </div>
+            <div class="form-group">
+              <label for="chkFulfillment">Fulfillment *</label>
+              <select id="chkFulfillment">
+                <option value="pickup">Local Pickup (Bel Air, MD) — Free</option>
+                <option value="shipping">Shipping</option>
+              </select>
+            </div>
+            <div class="form-group full" id="chkAddressGroup" style="display: none;">
+              <label for="chkAddress">Shipping Street Address, City, State &amp; ZIP *</label>
+              <input type="text" id="chkAddress" placeholder="123 Main St, Bel Air, MD 21014" />
+            </div>
+            <div class="form-group">
+              <label for="chkName">Your Name *</label>
+              <input type="text" id="chkName" placeholder="Jane Doe" required />
+            </div>
+            <div class="form-group">
+              <label for="chkEmail">Email Address *</label>
+              <input type="email" id="chkEmail" placeholder="jane@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="chkPhone">Phone (Optional)</label>
+              <input type="tel" id="chkPhone" placeholder="(443) 555-0192" />
+            </div>
+            <div class="form-group">
+              <label for="chkNotes">Size, Color or Gift Note</label>
+              <input type="text" id="chkNotes" placeholder="e.g. Size Medium, warm wrap" />
+            </div>
+            <div class="form-group full hp-field" aria-hidden="true">
+              <label for="chkWebsite">Website</label>
+              <input type="text" id="chkWebsite" tabindex="-1" autocomplete="off" />
+            </div>
+          </div>
+          <div class="checkout-error" id="chkError" role="alert" style="display: none;"></div>
+          <button type="submit" class="btn btn-primary" id="chkSubmitBtn" style="width: 100%; margin-top: 0.75rem;">
+            Continue to Secure Payment &rarr;
+          </button>
+        </form>
       </div>
     </div>
   </div>

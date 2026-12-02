@@ -21,8 +21,35 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalDetails = document.getElementById("modalDetails");
   const modalMaterials = document.getElementById("modalMaterials");
   const modalAvailability = document.getElementById("modalAvailability");
+  const modalBuyBtn = document.getElementById("modalBuyBtn");
   const modalInquireBtn = document.getElementById("modalInquireBtn");
   const modalShopBtn = document.getElementById("modalShopBtn");
+
+  // Checkout modal elements
+  const checkoutModal = document.getElementById("checkoutModal");
+  const chkClose = document.getElementById("chkClose");
+  const chkImage = document.getElementById("chkImage");
+  const chkCategory = document.getElementById("chkCategory");
+  const chkTitle = document.getElementById("chkTitle");
+  const chkUnitPrice = document.getElementById("chkUnitPrice");
+  const chkSubtotal = document.getElementById("chkSubtotal");
+  const chkShipping = document.getElementById("chkShipping");
+  const chkTaxRow = document.getElementById("chkTaxRow");
+  const chkTax = document.getElementById("chkTax");
+  const chkTotal = document.getElementById("chkTotal");
+  const chkVenmoLink = document.getElementById("chkVenmoLink");
+  const checkoutForm = document.getElementById("checkoutForm");
+  const chkQty = document.getElementById("chkQty");
+  const chkFulfillment = document.getElementById("chkFulfillment");
+  const chkAddressGroup = document.getElementById("chkAddressGroup");
+  const chkAddress = document.getElementById("chkAddress");
+  const chkName = document.getElementById("chkName");
+  const chkEmail = document.getElementById("chkEmail");
+  const chkPhone = document.getElementById("chkPhone");
+  const chkNotes = document.getElementById("chkNotes");
+  const chkWebsite = document.getElementById("chkWebsite");
+  const chkError = document.getElementById("chkError");
+  const chkSubmitBtn = document.getElementById("chkSubmitBtn");
 
   // Form elements
   const inquiryForm = document.getElementById("inquiryForm");
@@ -48,6 +75,36 @@ document.addEventListener("DOMContentLoaded", () => {
   let liveMarkets = Array.isArray(MARKETS) ? MARKETS.slice() : [];
   let activeFilter = "all";
   let activeProduct = null;
+  let activeCheckoutProduct = null;
+
+  function parseFixedPrice(raw) {
+    const s = String(raw || "").trim();
+    const m = s.match(/^\$?\s*(\d+(?:\.\d{1,2})?)$/);
+    if (!m) return null;
+    const n = Math.round(Number(m[1]) * 100) / 100;
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+
+  function getPaymentsConfig() {
+    const base = SITE_CONFIG.payments || {};
+    const live = (liveConfig && liveConfig.payments) || {};
+    return {
+      onlineCheckoutEnabled: live.onlineCheckoutEnabled !== undefined ? Boolean(live.onlineCheckoutEnabled) : (base.onlineCheckoutEnabled !== false),
+      venmoHandle: live.venmoHandle || base.venmoHandle || "@LegacyBrands",
+      venmoUrl: safeUrl(live.venmoUrl || base.venmoUrl || "https://venmo.com/u/LegacyBrands", "https://venmo.com/u/LegacyBrands"),
+      localPickupEnabled: live.localPickupEnabled !== undefined ? Boolean(live.localPickupEnabled) : (base.localPickupEnabled !== false),
+      localPickupLabel: live.localPickupLabel || base.localPickupLabel || "Local Pickup (Bel Air, MD) — Free",
+      shippingEnabled: live.shippingEnabled !== undefined ? Boolean(live.shippingEnabled) : (base.shippingEnabled !== false),
+      flatShippingRate: Number.isFinite(Number(live.flatShippingRate)) ? Number(live.flatShippingRate) : Number(base.flatShippingRate || 8),
+      freeShippingOver: Number.isFinite(Number(live.freeShippingOver)) ? Number(live.freeShippingOver) : Number(base.freeShippingOver || 75),
+      taxEnabled: live.taxEnabled !== undefined ? Boolean(live.taxEnabled) : Boolean(base.taxEnabled),
+      taxRatePercent: Number.isFinite(Number(live.taxRatePercent)) ? Number(live.taxRatePercent) : Number(base.taxRatePercent || 6)
+    };
+  }
+
+  function fmtUsd(n) {
+    return `$${Number(n || 0).toFixed(2)}`;
+  }
 
   function escHtml(v) {
     return String(v == null ? "" : v)
@@ -112,6 +169,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (storyHeading && liveConfig.storyHeading) storyHeading.textContent = liveConfig.storyHeading;
     if (storyP1 && liveConfig.storyParagraph1) storyP1.textContent = liveConfig.storyParagraph1;
     if (storyP2 && liveConfig.storyParagraph2) storyP2.textContent = liveConfig.storyParagraph2;
+
+    const pay = getPaymentsConfig();
+    const acceptedVenmoLink = document.getElementById("acceptedVenmoLink");
+    if (acceptedVenmoLink) {
+      acceptedVenmoLink.textContent = pay.venmoHandle;
+      acceptedVenmoLink.href = pay.venmoUrl;
+    }
+    if (chkVenmoLink) {
+      chkVenmoLink.textContent = pay.venmoHandle;
+      chkVenmoLink.href = pay.venmoUrl;
+    }
   }
 
   function renderLinks() {
@@ -202,7 +270,9 @@ document.addEventListener("DOMContentLoaded", () => {
           <p>${escHtml(product.shortDesc)}</p>
           <div class="product-actions">
             <button type="button" class="btn btn-secondary" data-open-modal="${escHtml(product.id)}">Details</button>
-            <button type="button" class="btn btn-primary" data-inquire-id="${escHtml(product.id)}">${isSoldOut ? "Request Similar" : "Inquire"}</button>
+            ${getPaymentsConfig().onlineCheckoutEnabled && !isSoldOut && parseFixedPrice(product.price) !== null
+              ? `<button type="button" class="btn btn-primary" data-buy-id="${escHtml(product.id)}">Buy Now</button>`
+              : `<button type="button" class="btn btn-primary" data-inquire-id="${escHtml(product.id)}">${isSoldOut ? "Request Similar" : "Inquire"}</button>`}
           </div>
         </div>
       `;
@@ -312,6 +382,15 @@ document.addEventListener("DOMContentLoaded", () => {
     modalMaterials.textContent = product.materials || "Handmade in small batches";
     modalAvailability.textContent = product.soldOut ? "Sold Out (Custom recreation available)" : (product.availability || "Made to Order");
 
+    if (modalBuyBtn) {
+      const canBuy = getPaymentsConfig().onlineCheckoutEnabled && !product.soldOut && parseFixedPrice(product.price) !== null;
+      modalBuyBtn.style.display = canBuy ? "inline-flex" : "none";
+      if (modalInquireBtn) {
+        modalInquireBtn.classList.toggle("btn-primary", !canBuy);
+        modalInquireBtn.classList.toggle("btn-secondary", canBuy);
+      }
+    }
+
     if (product.shopUrl && !product.soldOut) {
       modalShopBtn.style.display = "inline-flex";
       modalShopBtn.href = safeUrl(product.shopUrl, "#");
@@ -331,6 +410,102 @@ document.addEventListener("DOMContentLoaded", () => {
     productModal.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
     activeProduct = null;
+  }
+
+  function updateCheckoutSummary() {
+    if (!activeCheckoutProduct) return;
+    const pay = getPaymentsConfig();
+    const unitPrice = parseFixedPrice(activeCheckoutProduct.price) || 0;
+    const qtyVal = Math.min(20, Math.max(1, parseInt(chkQty?.value || "1", 10) || 1));
+    const fulfillment = chkFulfillment?.value === "shipping" ? "shipping" : "pickup";
+
+    if (chkAddressGroup) {
+      chkAddressGroup.style.display = fulfillment === "shipping" ? "flex" : "none";
+    }
+    if (chkAddress) {
+      chkAddress.required = fulfillment === "shipping";
+    }
+
+    const subtotal = Math.round(unitPrice * qtyVal * 100) / 100;
+    const freeOver = pay.freeShippingOver > 0 ? pay.freeShippingOver : 0;
+    const shipFee = fulfillment === "pickup"
+      ? 0
+      : ((freeOver > 0 && subtotal >= freeOver) ? 0 : pay.flatShippingRate);
+    const taxAmt = (pay.taxEnabled && pay.taxRatePercent > 0)
+      ? Math.round(subtotal * (pay.taxRatePercent / 100) * 100) / 100
+      : 0;
+    const total = Math.round((subtotal + shipFee + taxAmt) * 100) / 100;
+
+    if (chkSubtotal) chkSubtotal.textContent = fmtUsd(subtotal);
+    if (chkShipping) {
+      chkShipping.textContent = fulfillment === "pickup"
+        ? "Free (Local Pickup)"
+        : (shipFee === 0 ? "Free!" : fmtUsd(shipFee));
+    }
+    if (chkTaxRow && chkTax) {
+      chkTaxRow.style.display = taxAmt > 0 ? "flex" : "none";
+      chkTax.textContent = fmtUsd(taxAmt);
+    }
+    if (chkTotal) chkTotal.textContent = fmtUsd(total);
+  }
+
+  function openCheckoutModal(productId) {
+    const product = liveProducts.find((p) => p.id === productId);
+    if (!product || !checkoutModal) return;
+    const unitPrice = parseFixedPrice(product.price);
+    if (unitPrice === null) {
+      prefillInquiryForProduct(productId);
+      return;
+    }
+
+    closeProductModal();
+    activeCheckoutProduct = product;
+    const pay = getPaymentsConfig();
+
+    if (chkImage) {
+      chkImage.src = safeUrl(product.image, "assets/images/crafts-feature.jpg");
+      chkImage.alt = product.title || "";
+    }
+    if (chkCategory) chkCategory.textContent = product.categoryLabel || "";
+    if (chkTitle) chkTitle.textContent = product.title || "";
+    if (chkUnitPrice) chkUnitPrice.textContent = fmtUsd(unitPrice);
+    if (chkError) {
+      chkError.style.display = "none";
+      chkError.textContent = "";
+    }
+
+    if (chkFulfillment) {
+      chkFulfillment.innerHTML = "";
+      if (pay.localPickupEnabled) {
+        const opt = document.createElement("option");
+        opt.value = "pickup";
+        opt.textContent = pay.localPickupLabel || "Local Pickup (Bel Air, MD) — Free";
+        chkFulfillment.appendChild(opt);
+      }
+      if (pay.shippingEnabled) {
+        const opt = document.createElement("option");
+        opt.value = "shipping";
+        const shipDesc = pay.flatShippingRate > 0
+          ? `Shipping (${fmtUsd(pay.flatShippingRate)}${pay.freeShippingOver > 0 ? `, free ${fmtUsd(pay.freeShippingOver)}+` : ""})`
+          : "Shipping — Free";
+        opt.textContent = shipDesc;
+        chkFulfillment.appendChild(opt);
+      }
+    }
+
+    updateCheckoutSummary();
+    checkoutModal.classList.add("open");
+    checkoutModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    chkClose?.focus();
+  }
+
+  function closeCheckoutModal() {
+    if (!checkoutModal) return;
+    checkoutModal.classList.remove("open");
+    checkoutModal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    activeCheckoutProduct = null;
   }
 
   function prefillInquiryForProduct(productId) {
@@ -360,6 +535,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   catalogGrid?.addEventListener("click", (e) => {
+    const buyTrigger = e.target.closest("[data-buy-id]");
+    if (buyTrigger) {
+      openCheckoutModal(buyTrigger.dataset.buyId);
+      return;
+    }
     const modalTrigger = e.target.closest("[data-open-modal]");
     if (modalTrigger) {
       openProductModal(modalTrigger.dataset.openModal);
@@ -375,12 +555,87 @@ document.addEventListener("DOMContentLoaded", () => {
   productModal?.addEventListener("click", (e) => {
     if (e.target === productModal) closeProductModal();
   });
+  modalBuyBtn?.addEventListener("click", () => {
+    if (activeProduct) openCheckoutModal(activeProduct.id);
+  });
   modalInquireBtn?.addEventListener("click", () => {
     if (activeProduct) prefillInquiryForProduct(activeProduct.id);
   });
 
+  chkClose?.addEventListener("click", closeCheckoutModal);
+  checkoutModal?.addEventListener("click", (e) => {
+    if (e.target === checkoutModal) closeCheckoutModal();
+  });
+  chkQty?.addEventListener("input", updateCheckoutSummary);
+  chkFulfillment?.addEventListener("change", updateCheckoutSummary);
+
+  checkoutForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!activeCheckoutProduct) return;
+    if (chkError) {
+      chkError.style.display = "none";
+      chkError.textContent = "";
+    }
+
+    const name = chkName?.value.trim() || "";
+    const email = chkEmail?.value.trim() || "";
+    const phone = chkPhone?.value.trim() || "";
+    const fulfillment = chkFulfillment?.value === "shipping" ? "shipping" : "pickup";
+    const shippingAddress = chkAddress?.value.trim() || "";
+    const qty = Math.min(20, Math.max(1, parseInt(chkQty?.value || "1", 10) || 1));
+    const notes = chkNotes?.value.trim() || "";
+    const website = chkWebsite?.value.trim() || "";
+
+    if (!name || !email || (fulfillment === "shipping" && shippingAddress.length < 8)) {
+      checkoutForm.reportValidity();
+      if (fulfillment === "shipping" && shippingAddress.length < 8 && chkError) {
+        chkError.textContent = "Please enter your full street address, city, state, and ZIP for shipping.";
+        chkError.style.display = "block";
+      }
+      return;
+    }
+
+    if (chkSubmitBtn) {
+      chkSubmitBtn.disabled = true;
+      chkSubmitBtn.textContent = "Preparing Secure Checkout...";
+    }
+
+    try {
+      const resp = await fetch(`${API_BASE}/api/public/creations/checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: activeCheckoutProduct.id,
+          customer: name,
+          email,
+          phone,
+          qty,
+          fulfillment,
+          shippingAddress,
+          notes,
+          website
+        })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.ok || !data.checkoutUrl) {
+        throw new Error(data.error || "Unable to start secure checkout right now.");
+      }
+      window.location.href = data.checkoutUrl;
+    } catch (err) {
+      if (chkError) {
+        chkError.textContent = err.message || "Unable to start secure checkout right now.";
+        chkError.style.display = "block";
+      }
+      if (chkSubmitBtn) {
+        chkSubmitBtn.disabled = false;
+        chkSubmitBtn.textContent = "Continue to Secure Payment →";
+      }
+    }
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (checkoutModal?.classList.contains("open")) closeCheckoutModal();
       if (productModal?.classList.contains("open")) closeProductModal();
       if (mobileNav?.classList.contains("open")) toggleMobileMenu(false);
     }
