@@ -1,5 +1,5 @@
 /**
- * Legacy Creations — Interactive Storefront & Catalog Logic
+ * Legacy Creations — Interactive Storefront, Live Cloud Sync & Custom Order Logic
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -26,7 +26,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Form elements
   const inquiryForm = document.getElementById("inquiryForm");
+  const inqSubmitBtn = document.getElementById("inqSubmitBtn");
   const inquirySuccess = document.getElementById("inquirySuccess");
+  const inquirySuccessTitle = document.getElementById("inquirySuccessTitle");
+  const inquiryLiveNote = document.getElementById("inquiryLiveNote");
   const inquirySummaryText = document.getElementById("inquirySummaryText");
   const mailtoDraftBtn = document.getElementById("mailtoDraftBtn");
   const copyInquiryBtn = document.getElementById("copyInquiryBtn");
@@ -38,28 +41,34 @@ document.addEventListener("DOMContentLoaded", () => {
   const mobileMenuClose = document.getElementById("mobileMenuClose");
   const siteHeader = document.getElementById("siteHeader");
 
+  const API_BASE = (SITE_CONFIG.apiBase || "https://timeless.legacycomputingservices.com").replace(/\/+$/, "");
+
+  let liveConfig = { ...SITE_CONFIG };
+  let liveProducts = Array.isArray(PRODUCTS) ? PRODUCTS.slice() : [];
+  let liveMarkets = Array.isArray(MARKETS) ? MARKETS.slice() : [];
+  let activeFilter = "all";
   let activeProduct = null;
+
+  function escHtml(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeUrl(raw, fallback = "#") {
+    const s = String(raw || "").trim();
+    if (!s) return fallback;
+    if (/^https?:\/\//i.test(s)) return s;
+    if (s.startsWith("/")) return API_BASE + s;
+    if (/^assets\/[a-zA-Z0-9_./-]+$/.test(s) && !s.includes("..")) return s;
+    return fallback;
+  }
 
   /* ------------------------------------------------------------------
      1. Populate Site Config Copy & Contact Links
-     ------------------------------------------------------------------ */
-  const announcementText = document.getElementById("announcementText");
-  const directEmailLink = document.getElementById("directEmailLink");
-  const footerTagline = document.getElementById("footerTagline");
-  const footerLocation = document.getElementById("footerLocation");
-  const currentYear = document.getElementById("currentYear");
-
-  if (announcementText) announcementText.textContent = SITE_CONFIG.announcement;
-  if (directEmailLink) {
-    directEmailLink.textContent = SITE_CONFIG.contactEmail;
-    directEmailLink.href = `mailto:${SITE_CONFIG.contactEmail}`;
-  }
-  if (footerTagline) footerTagline.textContent = SITE_CONFIG.tagline;
-  if (footerLocation) footerLocation.textContent = SITE_CONFIG.location;
-  if (currentYear) currentYear.textContent = new Date().getFullYear();
-
-  /* ------------------------------------------------------------------
-     2. Icon Helper for Shop & Social Links
      ------------------------------------------------------------------ */
   function getShopIconSvg(type) {
     const icons = {
@@ -71,89 +80,174 @@ document.addEventListener("DOMContentLoaded", () => {
     return icons[type] || icons.bag;
   }
 
-  /* ------------------------------------------------------------------
-     3. Render Hero Quick Links, Shop Hub & Footer Links
-     ------------------------------------------------------------------ */
-  SITE_CONFIG.shopLinks.forEach((link) => {
-    // Hero pill
-    if (heroQuickLinks) {
-      const pill = document.createElement("a");
-      pill.href = link.url;
-      pill.target = "_blank";
-      pill.rel = "noopener noreferrer";
-      pill.className = "quick-pill";
-      pill.innerHTML = `${link.name} <span aria-hidden="true">&nearr;</span>`;
-      heroQuickLinks.appendChild(pill);
-    }
+  function renderHeaderAndStory() {
+    const announcementText = document.getElementById("announcementText");
+    const directEmailLink = document.getElementById("directEmailLink");
+    const footerTagline = document.getElementById("footerTagline");
+    const footerLocation = document.getElementById("footerLocation");
+    const currentYear = document.getElementById("currentYear");
+    const heroHeading = document.getElementById("heroHeading");
+    const heroLead = document.getElementById("heroLead");
+    const heroFloatingTitle = document.getElementById("heroFloatingTitle");
+    const heroFloatingText = document.getElementById("heroFloatingText");
+    const storyHeading = document.getElementById("storyHeading");
+    const storyP1 = document.getElementById("storyParagraph1");
+    const storyP2 = document.getElementById("storyParagraph2");
 
-    // Shop Hub Card
-    if (shopLinksGrid) {
-      const card = document.createElement("a");
-      card.href = link.url;
-      card.target = "_blank";
-      card.rel = "noopener noreferrer";
-      card.className = "shop-link-card";
-      card.innerHTML = `
-        <div class="shop-link-top">
-          <div class="shop-icon-circle">${getShopIconSvg(link.icon)}</div>
-          <span class="shop-badge">${link.badge}</span>
-        </div>
-        <h3>${link.name}</h3>
-        <span class="shop-handle">${link.handle}</span>
-        <p>${link.description}</p>
-        <span class="shop-visit">Visit ${link.name} <span aria-hidden="true">&rarr;</span></span>
-      `;
-      shopLinksGrid.appendChild(card);
+    if (announcementText && liveConfig.announcement) announcementText.textContent = liveConfig.announcement;
+    if (directEmailLink && liveConfig.contactEmail) {
+      directEmailLink.textContent = liveConfig.contactEmail;
+      directEmailLink.href = `mailto:${liveConfig.contactEmail}`;
     }
+    if (footerTagline && liveConfig.tagline) footerTagline.textContent = liveConfig.tagline;
+    if (footerLocation && liveConfig.location) footerLocation.textContent = liveConfig.location;
+    if (currentYear) currentYear.textContent = new Date().getFullYear();
 
-    // Footer Link
-    if (footerShopLinks) {
-      const li = document.createElement("li");
-      li.innerHTML = `<a href="${link.url}" target="_blank" rel="noopener noreferrer">${link.name} (${link.handle})</a>`;
-      footerShopLinks.appendChild(li);
+    if (heroHeading && liveConfig.heroTitle) {
+      heroHeading.innerHTML = `${escHtml(liveConfig.heroTitle)} <em>${escHtml(liveConfig.heroEmphasis || "Boutique Apparel")}</em> ${escHtml(liveConfig.heroTitleSuffix || "Made to Be Treasured")}`;
     }
-  });
-
-  if (footerShopLinks) {
-    const emailLi = document.createElement("li");
-    emailLi.innerHTML = `<a href="mailto:${SITE_CONFIG.contactEmail}">${SITE_CONFIG.contactEmail}</a>`;
-    footerShopLinks.appendChild(emailLi);
+    if (heroLead && liveConfig.heroLead) heroLead.textContent = liveConfig.heroLead;
+    if (heroFloatingTitle && liveConfig.heroFloatingTitle) heroFloatingTitle.textContent = liveConfig.heroFloatingTitle;
+    if (heroFloatingText && liveConfig.heroFloatingText) heroFloatingText.textContent = liveConfig.heroFloatingText;
+    if (storyHeading && liveConfig.storyHeading) storyHeading.textContent = liveConfig.storyHeading;
+    if (storyP1 && liveConfig.storyParagraph1) storyP1.textContent = liveConfig.storyParagraph1;
+    if (storyP2 && liveConfig.storyParagraph2) storyP2.textContent = liveConfig.storyParagraph2;
   }
 
-  /* ------------------------------------------------------------------
-     4. Render Product Catalog & Filtering
-     ------------------------------------------------------------------ */
-  function renderCatalog(filter = "all") {
+  function renderLinks() {
+    if (heroQuickLinks) {
+      heroQuickLinks.innerHTML = '<span class="hero-quick-links-label">Also Find Us On</span>';
+    }
+    if (shopLinksGrid) shopLinksGrid.innerHTML = "";
+    if (footerShopLinks) footerShopLinks.innerHTML = "";
+
+    const links = Array.isArray(liveConfig.shopLinks) ? liveConfig.shopLinks : [];
+    links.forEach((link) => {
+      const href = safeUrl(link.url, "https://legacycomputingservices.com");
+      if (heroQuickLinks) {
+        const pill = document.createElement("a");
+        pill.href = href;
+        pill.target = "_blank";
+        pill.rel = "noopener noreferrer";
+        pill.className = "quick-pill";
+        pill.innerHTML = `${escHtml(link.name)} <span aria-hidden="true">&nearr;</span>`;
+        heroQuickLinks.appendChild(pill);
+      }
+      if (shopLinksGrid) {
+        const card = document.createElement("a");
+        card.href = href;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+        card.className = "shop-link-card";
+        card.innerHTML = `
+          <div class="shop-link-top">
+            <div class="shop-icon-circle">${getShopIconSvg(link.icon)}</div>
+            <span class="shop-badge">${escHtml(link.badge)}</span>
+          </div>
+          <h3>${escHtml(link.name)}</h3>
+          <span class="shop-handle">${escHtml(link.handle)}</span>
+          <p>${escHtml(link.description)}</p>
+          <span class="shop-visit">Visit ${escHtml(link.name)} <span aria-hidden="true">&rarr;</span></span>
+        `;
+        shopLinksGrid.appendChild(card);
+      }
+      if (footerShopLinks) {
+        const li = document.createElement("li");
+        li.innerHTML = `<a href="${escHtml(href)}" target="_blank" rel="noopener noreferrer">${escHtml(link.name)} (${escHtml(link.handle)})</a>`;
+        footerShopLinks.appendChild(li);
+      }
+    });
+
+    if (footerShopLinks && liveConfig.contactEmail) {
+      const emailLi = document.createElement("li");
+      emailLi.innerHTML = `<a href="mailto:${escHtml(liveConfig.contactEmail)}">${escHtml(liveConfig.contactEmail)}</a>`;
+      footerShopLinks.appendChild(emailLi);
+    }
+  }
+
+  function renderCatalog(filter = activeFilter) {
+    activeFilter = filter;
     if (!catalogGrid) return;
     catalogGrid.innerHTML = "";
 
+    const visible = liveProducts.filter((p) => !p.hidden);
     const items = filter === "all"
-      ? PRODUCTS
-      : PRODUCTS.filter((p) => p.category === filter);
+      ? visible
+      : visible.filter((p) => p.category === filter);
+
+    if (!items.length) {
+      catalogGrid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--ink-muted);padding:2rem 0;">No pieces listed in this category right now — request a custom creation below!</p>`;
+      return;
+    }
 
     items.forEach((product) => {
       const card = document.createElement("article");
-      card.className = "product-card";
+      const isSoldOut = Boolean(product.soldOut);
+      card.className = `product-card${isSoldOut ? " is-sold-out" : ""}`;
+      const badgeHtml = isSoldOut
+        ? `<span class="product-badge sold-out">Sold Out</span>`
+        : (product.badge ? `<span class="product-badge">${escHtml(product.badge)}</span>` : "");
+
       card.innerHTML = `
-        <div class="product-image-wrap" data-open-modal="${product.id}">
-          <img src="${product.image}" alt="${product.title}" loading="lazy" />
-          ${product.badge ? `<span class="product-badge">${product.badge}</span>` : ""}
+        <div class="product-image-wrap" data-open-modal="${escHtml(product.id)}">
+          <img src="${escHtml(safeUrl(product.image, "assets/images/crafts-feature.jpg"))}" alt="${escHtml(product.title)}" loading="lazy" />
+          ${badgeHtml}
         </div>
         <div class="product-info">
           <div class="product-meta-row">
-            <span class="product-cat">${product.categoryLabel}</span>
-            <span class="product-price">${product.price}</span>
+            <span class="product-cat">${escHtml(product.categoryLabel)}</span>
+            <span class="product-price">${escHtml(product.price)}</span>
           </div>
-          <h3 data-open-modal="${product.id}">${product.title}</h3>
-          <p>${product.shortDesc}</p>
+          <h3 data-open-modal="${escHtml(product.id)}">${escHtml(product.title)}</h3>
+          <p>${escHtml(product.shortDesc)}</p>
           <div class="product-actions">
-            <button type="button" class="btn btn-secondary" data-open-modal="${product.id}">Details</button>
-            <button type="button" class="btn btn-primary" data-inquire-id="${product.id}">Inquire</button>
+            <button type="button" class="btn btn-secondary" data-open-modal="${escHtml(product.id)}">Details</button>
+            <button type="button" class="btn btn-primary" data-inquire-id="${escHtml(product.id)}">${isSoldOut ? "Request Similar" : "Inquire"}</button>
           </div>
         </div>
       `;
       catalogGrid.appendChild(card);
     });
+  }
+
+  function renderMarkets() {
+    if (!marketsList) return;
+    marketsList.innerHTML = "";
+    if (!liveMarkets.length) {
+      marketsList.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--ink-muted);">New pop-up &amp; craft fair dates coming soon!</p>`;
+      return;
+    }
+    liveMarkets.forEach((m) => {
+      const el = document.createElement("article");
+      el.className = "market-card";
+      el.innerHTML = `
+        <div class="market-date-row">
+          <span class="market-date">${escHtml(m.date)}</span>
+          <span class="market-day">${escHtml(m.day)}</span>
+        </div>
+        <h3>${escHtml(m.title)}</h3>
+        <span class="market-location">${escHtml(m.location)}</span>
+        <p>${escHtml(m.note)}</p>
+      `;
+      marketsList.appendChild(el);
+    });
+  }
+
+  function hydrateAll(sitePayload) {
+    if (!sitePayload || typeof sitePayload !== "object") return;
+    if (sitePayload.config && typeof sitePayload.config === "object") {
+      liveConfig = { ...SITE_CONFIG, ...sitePayload.config };
+    }
+    if (Array.isArray(sitePayload.products)) {
+      liveProducts = sitePayload.products;
+    }
+    if (Array.isArray(sitePayload.markets)) {
+      liveMarkets = sitePayload.markets;
+    }
+    renderHeaderAndStory();
+    renderLinks();
+    renderCatalog(activeFilter);
+    renderMarkets();
   }
 
   function setActiveFilter(filter) {
@@ -169,7 +263,6 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => setActiveFilter(btn.dataset.filter));
   });
 
-  // Pillar collection cards jump straight to filtered catalog
   collectionCards.forEach((card) => {
     const jump = () => {
       const targetFilter = card.dataset.jumpFilter;
@@ -185,48 +278,43 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Initial local render, then hydrate live from Timeless Centurion Cloud CMS
+  renderHeaderAndStory();
+  renderLinks();
   renderCatalog("all");
+  renderMarkets();
 
-  /* ------------------------------------------------------------------
-     5. Render Local Markets Schedule
-     ------------------------------------------------------------------ */
-  if (marketsList) {
-    MARKETS.forEach((m) => {
-      const el = document.createElement("article");
-      el.className = "market-card";
-      el.innerHTML = `
-        <div class="market-date-row">
-          <span class="market-date">${m.date}</span>
-          <span class="market-day">${m.day}</span>
-        </div>
-        <h3>${m.title}</h3>
-        <span class="market-location">${m.location}</span>
-        <p>${m.note}</p>
-      `;
-      marketsList.appendChild(el);
+  fetch(`${API_BASE}/api/public/creations/site`, { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data && data.ok && data.site) {
+        hydrateAll(data.site);
+      }
+    })
+    .catch(() => {
+      // Offline fallback cleanly keeps starter catalog from data/site-data.js
     });
-  }
 
   /* ------------------------------------------------------------------
      6. Quick-View Product Modal & Inquiry Pre-fill
      ------------------------------------------------------------------ */
   function openProductModal(productId) {
-    const product = PRODUCTS.find((p) => p.id === productId);
+    const product = liveProducts.find((p) => p.id === productId);
     if (!product || !productModal) return;
 
     activeProduct = product;
-    modalImage.src = product.image;
-    modalImage.alt = product.title;
-    modalCategory.textContent = product.categoryLabel;
-    modalTitle.textContent = product.title;
-    modalPrice.textContent = product.price;
-    modalDetails.textContent = product.details;
-    modalMaterials.textContent = product.materials;
-    modalAvailability.textContent = product.availability;
+    modalImage.src = safeUrl(product.image, "assets/images/crafts-feature.jpg");
+    modalImage.alt = product.title || "";
+    modalCategory.textContent = product.categoryLabel || "";
+    modalTitle.textContent = product.title || "";
+    modalPrice.textContent = product.soldOut ? `${product.price} • Sold Out` : (product.price || "");
+    modalDetails.textContent = product.details || product.shortDesc || "";
+    modalMaterials.textContent = product.materials || "Handmade in small batches";
+    modalAvailability.textContent = product.soldOut ? "Sold Out (Custom recreation available)" : (product.availability || "Made to Order");
 
-    if (product.shopUrl) {
+    if (product.shopUrl && !product.soldOut) {
       modalShopBtn.style.display = "inline-flex";
-      modalShopBtn.href = product.shopUrl;
+      modalShopBtn.href = safeUrl(product.shopUrl, "#");
     } else {
       modalShopBtn.style.display = "none";
     }
@@ -246,12 +334,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function prefillInquiryForProduct(productId) {
-    const product = PRODUCTS.find((p) => p.id === productId);
+    const product = liveProducts.find((p) => p.id === productId);
     if (!product) return;
 
     closeProductModal();
-
-    // Ensure form is visible if user already submitted earlier
     inquiryForm.style.display = "block";
     inquirySuccess.classList.remove("visible");
 
@@ -301,19 +387,22 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   /* ------------------------------------------------------------------
-     7. Custom Order & Inquiry Form Handling
+     7. Custom Order & Inquiry Form Handling (Live Timeless Centurion + Mailto Fallback)
      ------------------------------------------------------------------ */
   let lastCompiledSummary = "";
 
-  inquiryForm?.addEventListener("submit", (e) => {
+  inquiryForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const name = document.getElementById("inqName").value.trim();
     const email = document.getElementById("inqEmail").value.trim();
+    const phone = document.getElementById("inqPhone")?.value.trim() || "";
     const category = document.getElementById("inqCategory").value;
     const timeline = document.getElementById("inqTimeline").value.trim() || "Flexible";
+    const budget = document.getElementById("inqBudget")?.value.trim() || "";
     const item = document.getElementById("inqItem").value.trim() || "Custom Request";
     const details = document.getElementById("inqDetails").value.trim();
+    const website = document.getElementById("inqWebsite")?.value.trim() || "";
 
     if (!name || !email || !details) {
       inquiryForm.reportValidity();
@@ -323,22 +412,65 @@ document.addEventListener("DOMContentLoaded", () => {
     lastCompiledSummary = [
       `Name: ${name}`,
       `Email: ${email}`,
+      phone ? `Phone: ${phone}` : null,
       `Category: ${category}`,
       `Item / Idea: ${item}`,
+      budget ? `Estimated Budget: ${budget}` : null,
       `Needed By: ${timeline}`,
-      ``,
-      `Details:`,
+      "",
+      "Details:",
       details
-    ].join("\n");
+    ].filter((x) => x !== null).join("\n");
 
     inquirySummaryText.textContent = lastCompiledSummary;
-
     const subject = encodeURIComponent(`Legacy Creations Inquiry — ${item}`);
     const body = encodeURIComponent(lastCompiledSummary);
-    mailtoDraftBtn.href = `mailto:${SITE_CONFIG.contactEmail}?subject=${subject}&body=${body}`;
+    mailtoDraftBtn.href = `mailto:${liveConfig.contactEmail}?subject=${subject}&body=${body}`;
 
-    inquiryForm.style.display = "none";
-    inquirySuccess.classList.add("visible");
+    if (inqSubmitBtn) {
+      inqSubmitBtn.disabled = true;
+      inqSubmitBtn.textContent = "Sending Inquiry…";
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/api/public/creations`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          itemType: item || category,
+          budget,
+          neededBy: timeline,
+          details: `[${category}] ${details}`,
+          source: "legacy-creations",
+          website
+        })
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.ok) {
+        const ref = json.id ? ` (Ref: ${String(json.id).slice(0, 8).toUpperCase()})` : "";
+        if (inquirySuccessTitle) inquirySuccessTitle.textContent = "Request Received!";
+        if (inquiryLiveNote) {
+          inquiryLiveNote.textContent = `Thank you, ${name}! Your custom design request was sent directly to our studio desk${ref}. We will reply within 1–2 business days.`;
+        }
+      } else {
+        throw new Error(json.error || "Offline fallback");
+      }
+    } catch {
+      if (inquirySuccessTitle) inquirySuccessTitle.textContent = "Inquiry Draft Ready!";
+      if (inquiryLiveNote) {
+        inquiryLiveNote.textContent = "Click Open in Email App below (or Copy Inquiry Text) to finish sending your request.";
+      }
+    } finally {
+      if (inqSubmitBtn) {
+        inqSubmitBtn.disabled = false;
+        inqSubmitBtn.textContent = "Send Inquiry";
+      }
+      inquiryForm.style.display = "none";
+      inquirySuccess.classList.add("visible");
+    }
   });
 
   copyInquiryBtn?.addEventListener("click", async () => {

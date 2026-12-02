@@ -87,8 +87,8 @@
       <div class="container hero-grid">
         <div class="hero-content">
           <img src="assets/logo-full.png" alt="Legacy Creations botanical logo" class="hero-logo-lockup" />
-          <h1>Handcrafted Goods &amp; <em>Boutique Apparel</em> Made to Be Treasured</h1>
-          <p class="hero-lead">
+          <h1 id="heroHeading">Handcrafted Goods &amp; <em>Boutique Apparel</em> Made to Be Treasured</h1>
+          <p class="hero-lead" id="heroLead">
             Welcome to Legacy Creations — a cozy studio blending one-of-a-kind handmade arts and crafts with thoughtfully designed clothing and personalized heirloom gifts.
           </p>
 
@@ -108,8 +108,8 @@
             <img src="assets/images/hero-atelier.jpg" alt="Legacy Creations studio table with handmade crafts, ceramics, and boutique apparel" />
           </div>
           <div class="hero-floating-card">
-            <strong>Crafted with Care</strong>
-            <span>Small-batch boutique clothing, botanical decor &amp; custom keepsakes made to order.</span>
+            <strong id="heroFloatingTitle">Crafted with Care</strong>
+            <span id="heroFloatingText">Small-batch boutique clothing, botanical decor &amp; custom keepsakes made to order.</span>
           </div>
         </div>
       </div>
@@ -283,6 +283,11 @@
               </div>
 
               <div class="form-group">
+                <label for="inqPhone">Phone (Optional)</label>
+                <input type="tel" id="inqPhone" name="phone" placeholder="(443) 555-0192" />
+              </div>
+
+              <div class="form-group">
                 <label for="inqCategory">Category</label>
                 <select id="inqCategory" name="category">
                   <option value="Arts & Crafts">Arts &amp; Crafts</option>
@@ -295,6 +300,16 @@
               <div class="form-group">
                 <label for="inqTimeline">Needed By (Optional)</label>
                 <input type="text" id="inqTimeline" name="timeline" placeholder="e.g. Mid-December, Flexible" />
+              </div>
+
+              <div class="form-group">
+                <label for="inqBudget">Estimated Budget (Optional)</label>
+                <input type="text" id="inqBudget" name="budget" placeholder="e.g. $50 – $120" />
+              </div>
+
+              <div class="form-group full hp-field" aria-hidden="true">
+                <label for="inqWebsite">Website</label>
+                <input type="text" id="inqWebsite" name="website" tabindex="-1" autocomplete="off" />
               </div>
 
               <div class="form-group full">
@@ -310,7 +325,7 @@
 
             <div class="form-footer">
               <span class="form-note">* No payment required to inquire.</span>
-              <button type="submit" class="btn btn-primary">Send Inquiry</button>
+              <button type="submit" id="inqSubmitBtn" class="btn btn-primary">Send Inquiry</button>
             </div>
           </form>
 
@@ -321,8 +336,8 @@
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
-            <h3>Thank You for Reaching Out!</h3>
-            <p>Your inquiry draft is ready. You can open it directly in your email app or copy the details to send via message.</p>
+            <h3 id="inquirySuccessTitle">Thank You for Reaching Out!</h3>
+            <p id="inquiryLiveNote" class="inquiry-live-note">Your request has been sent straight to our studio desk.</p>
             <div class="inquiry-summary-box" id="inquirySummaryText"></div>
             <div class="inquiry-success-actions">
               <a href="#" id="mailtoDraftBtn" class="btn btn-primary">Open in Email App</a>
@@ -351,11 +366,11 @@
             <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
             Our Story
           </span>
-          <h2>Crafted by Hand, Inspired by Warmth &amp; Tradition</h2>
-          <p>
+          <h2 id="storyHeading">Crafted by Hand, Inspired by Warmth &amp; Tradition</h2>
+          <p id="storyParagraph1">
             Legacy Creations began with a simple love for making beautiful, enduring things by hand — pieces that bring warmth into a home and joy into everyday wardrobes.
           </p>
-          <p>
+          <p id="storyParagraph2">
             Every craft piece and garment is thoughtfully curated, stitched, pressed, or finished in small batches. Because we believe the best gifts and keepsakes carry a personal touch, we welcome custom requests and love working directly with our customers.
           </p>
 

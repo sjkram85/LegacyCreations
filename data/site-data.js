@@ -5,11 +5,12 @@
  */
 
 const SITE_CONFIG = {
+  apiBase: "https://timeless.legacycomputingservices.com",
   brandName: "Legacy Creations",
   tagline: "Handcrafted Arts, Crafts & Boutique Apparel Made to Be Treasured",
   announcement: "Handmade in small batches • Custom orders & personalized gifts now open",
-  contactEmail: "hello@legacycreations.example.com",
-  location: "Handcrafted with love • Local pickup & nationwide shipping",
+  contactEmail: "creations@legacycomputingservices.com",
+  location: "Bel Air, Maryland • Local pickup & nationwide shipping",
   shopLinks: [
     {
       name: "Etsy Shop",

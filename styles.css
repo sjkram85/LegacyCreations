@@ -1514,3 +1514,30 @@ h1, h2, h3, h4 {
     gap: 0.85rem;
   }
 }
+
+/* Live Studio States (Sold Out, Live Inquiry Note & Honeypot) */
+.product-card.is-sold-out .product-image-wrap img {
+  opacity: 0.72;
+  filter: grayscale(18%);
+}
+
+.product-badge.sold-out {
+  background: var(--terracotta);
+  color: #fffcf7;
+}
+
+.inquiry-live-note {
+  color: var(--ink-secondary);
+  margin: 0 auto 1.35rem;
+  max-width: 44ch;
+}
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
