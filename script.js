@@ -96,9 +96,46 @@ document.addEventListener("DOMContentLoaded", () => {
       localPickupLabel: live.localPickupLabel || base.localPickupLabel || "Local Pickup (Bel Air, MD) — Free",
       shippingEnabled: live.shippingEnabled !== undefined ? Boolean(live.shippingEnabled) : (base.shippingEnabled !== false),
       flatShippingRate: Number.isFinite(Number(live.flatShippingRate)) ? Number(live.flatShippingRate) : Number(base.flatShippingRate || 8),
+      smallShippingRate: Number.isFinite(Number(live.smallShippingRate)) ? Number(live.smallShippingRate) : Number(base.smallShippingRate || 6),
+      standardShippingRate: Number.isFinite(Number(live.standardShippingRate)) ? Number(live.standardShippingRate) : Number(base.standardShippingRate || 10),
+      oversizedShippingRate: Number.isFinite(Number(live.oversizedShippingRate)) ? Number(live.oversizedShippingRate) : Number(base.oversizedShippingRate || 18),
       freeShippingOver: Number.isFinite(Number(live.freeShippingOver)) ? Number(live.freeShippingOver) : Number(base.freeShippingOver || 75),
       taxEnabled: live.taxEnabled !== undefined ? Boolean(live.taxEnabled) : Boolean(base.taxEnabled),
       taxRatePercent: Number.isFinite(Number(live.taxRatePercent)) ? Number(live.taxRatePercent) : Number(base.taxRatePercent || 6)
+    };
+  }
+
+  function resolveProductShipping(product, pay, subtotal) {
+    const tier = String((product && product.shippingTier) || "default").trim().toLowerCase();
+    if (tier === "pickup_only") {
+      return { allowed: false, baseRate: 0, fee: 0, excludeFree: true, label: "Local Pickup Only" };
+    }
+    let baseRate = pay.flatShippingRate;
+    let label = "Flat-Rate Shipping";
+    if (tier === "small") {
+      baseRate = pay.smallShippingRate;
+      label = "Small / Apparel Shipping";
+    } else if (tier === "standard") {
+      baseRate = pay.standardShippingRate;
+      label = "Standard Craft Shipping";
+    } else if (tier === "oversized") {
+      baseRate = pay.oversizedShippingRate;
+      label = "Oversized / Fragile Shipping";
+    } else if (tier === "custom" && product && product.shippingRate != null && Number.isFinite(Number(product.shippingRate))) {
+      baseRate = Math.max(0, Number(product.shippingRate));
+      label = "Custom Item Shipping";
+    }
+    baseRate = Math.round(Number(baseRate || 0) * 100) / 100;
+    const excludeFree = Boolean(product && product.excludeFreeShipping);
+    const freeOver = pay.freeShippingOver > 0 ? pay.freeShippingOver : 0;
+    const freeApplied = !excludeFree && freeOver > 0 && subtotal >= freeOver;
+    return {
+      allowed: true,
+      baseRate,
+      fee: freeApplied ? 0 : baseRate,
+      excludeFree,
+      freeApplied,
+      label
     };
   }
 
@@ -427,10 +464,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const subtotal = Math.round(unitPrice * qtyVal * 100) / 100;
-    const freeOver = pay.freeShippingOver > 0 ? pay.freeShippingOver : 0;
-    const shipFee = fulfillment === "pickup"
-      ? 0
-      : ((freeOver > 0 && subtotal >= freeOver) ? 0 : pay.flatShippingRate);
+    const shipInfo = resolveProductShipping(activeCheckoutProduct, pay, subtotal);
+    const shipFee = fulfillment === "pickup" ? 0 : shipInfo.fee;
     const taxAmt = (pay.taxEnabled && pay.taxRatePercent > 0)
       ? Math.round(subtotal * (pay.taxRatePercent / 100) * 100) / 100
       : 0;
@@ -461,6 +496,7 @@ document.addEventListener("DOMContentLoaded", () => {
     closeProductModal();
     activeCheckoutProduct = product;
     const pay = getPaymentsConfig();
+    const shipInfo = resolveProductShipping(product, pay, unitPrice);
 
     if (chkImage) {
       chkImage.src = safeUrl(product.image, "assets/images/crafts-feature.jpg");
@@ -476,17 +512,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (chkFulfillment) {
       chkFulfillment.innerHTML = "";
-      if (pay.localPickupEnabled) {
+      if (pay.localPickupEnabled || !shipInfo.allowed) {
         const opt = document.createElement("option");
         opt.value = "pickup";
         opt.textContent = pay.localPickupLabel || "Local Pickup (Bel Air, MD) — Free";
         chkFulfillment.appendChild(opt);
       }
-      if (pay.shippingEnabled) {
+      if (pay.shippingEnabled && shipInfo.allowed) {
         const opt = document.createElement("option");
         opt.value = "shipping";
-        const shipDesc = pay.flatShippingRate > 0
-          ? `Shipping (${fmtUsd(pay.flatShippingRate)}${pay.freeShippingOver > 0 ? `, free ${fmtUsd(pay.freeShippingOver)}+` : ""})`
+        const freeNote = !shipInfo.excludeFree && pay.freeShippingOver > 0
+          ? `, free ${fmtUsd(pay.freeShippingOver)}+`
+          : "";
+        const shipDesc = shipInfo.baseRate > 0
+          ? `Shipping (${fmtUsd(shipInfo.baseRate)}${freeNote})`
           : "Shipping — Free";
         opt.textContent = shipDesc;
         chkFulfillment.appendChild(opt);
