@@ -9,7 +9,7 @@ const SITE_CONFIG = {
   brandName: "Legacy Creations",
   tagline: "Handcrafted Arts, Crafts & Boutique Apparel Made to Be Treasured",
   announcement: "Handmade in small batches • Custom orders & personalized gifts now open",
-  contactEmail: "creations@legacycomputingservices.com",
+  contactEmail: "caroline@legacycreations.art",
   location: "Bel Air, Maryland • Local pickup & nationwide shipping",
   payments: {
     onlineCheckoutEnabled: true,
