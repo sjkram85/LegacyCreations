@@ -50,6 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const chkWebsite = document.getElementById("chkWebsite");
   const chkError = document.getElementById("chkError");
   const chkSubmitBtn = document.getElementById("chkSubmitBtn");
+  const chkVariantGroup = document.getElementById("chkVariantGroup");
+  const chkVariant = document.getElementById("chkVariant");
 
   // Form elements
   const inquiryForm = document.getElementById("inquiryForm");
@@ -270,6 +272,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function getProductVariants(product) {
+    if (!product || !Array.isArray(product.variants)) return [];
+    return product.variants
+      .map((v) => ({
+        name: String(v && v.name ? v.name : "").trim(),
+        qty: Math.max(0, Math.trunc(Number(v && v.qty != null ? v.qty : 0)))
+      }))
+      .filter((v) => Boolean(v.name));
+  }
+
+  function isProductSoldOut(product) {
+    const variants = getProductVariants(product);
+    if (variants.length > 0 && variants.every((v) => v.qty <= 0)) return true;
+    return Boolean(product && product.soldOut);
+  }
+
   function renderCatalog(filter = activeFilter) {
     activeFilter = filter;
     if (!catalogGrid) return;
@@ -287,11 +305,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     items.forEach((product) => {
       const card = document.createElement("article");
-      const isSoldOut = Boolean(product.soldOut);
+      const variants = getProductVariants(product);
+      const isSoldOut = isProductSoldOut(product);
       card.className = `product-card${isSoldOut ? " is-sold-out" : ""}`;
       const badgeHtml = isSoldOut
         ? `<span class="product-badge sold-out">Sold Out</span>`
         : (product.badge ? `<span class="product-badge">${escHtml(product.badge)}</span>` : "");
+      const variantsSummary = variants.length
+        ? `<p style="font-size:0.78rem;color:var(--ink-muted);margin:0.35rem 0 0;">Colors: ${variants.map((v) => (
+          v.qty > 0
+            ? `${escHtml(v.name)} (${v.qty})`
+            : `<span style="text-decoration:line-through;opacity:0.65">${escHtml(v.name)} (Out)</span>`
+        )).join(" · ")}</p>`
+        : "";
 
       card.innerHTML = `
         <div class="product-image-wrap" data-open-modal="${escHtml(product.id)}">
@@ -305,6 +331,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
           <h3 data-open-modal="${escHtml(product.id)}">${escHtml(product.title)}</h3>
           <p>${escHtml(product.shortDesc)}</p>
+          ${variantsSummary}
           <div class="product-actions">
             <button type="button" class="btn btn-secondary" data-open-modal="${escHtml(product.id)}">Details</button>
             ${getPaymentsConfig().onlineCheckoutEnabled && !isSoldOut && parseFixedPrice(product.price) !== null
@@ -409,18 +436,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const product = liveProducts.find((p) => p.id === productId);
     if (!product || !productModal) return;
 
+    const variants = getProductVariants(product);
+    const soldOut = isProductSoldOut(product);
+
     activeProduct = product;
     modalImage.src = safeUrl(product.image, "assets/images/crafts-feature.jpg");
     modalImage.alt = product.title || "";
     modalCategory.textContent = product.categoryLabel || "";
     modalTitle.textContent = product.title || "";
-    modalPrice.textContent = product.soldOut ? `${product.price} • Sold Out` : (product.price || "");
+    modalPrice.textContent = soldOut ? `${product.price} • Sold Out` : (product.price || "");
     modalDetails.textContent = product.details || product.shortDesc || "";
     modalMaterials.textContent = product.materials || "Handmade in small batches";
-    modalAvailability.textContent = product.soldOut ? "Sold Out (Custom recreation available)" : (product.availability || "Made to Order");
+    modalAvailability.textContent = soldOut
+      ? "Sold Out (Custom recreation available)"
+      : (variants.length
+        ? `Available colors: ${variants.map((v) => (v.qty > 0 ? `${v.name} (${v.qty})` : `${v.name} (Out)`)).join(" · ")}`
+        : (product.availability || "Made to Order"));
 
     if (modalBuyBtn) {
-      const canBuy = getPaymentsConfig().onlineCheckoutEnabled && !product.soldOut && parseFixedPrice(product.price) !== null;
+      const canBuy = getPaymentsConfig().onlineCheckoutEnabled && !soldOut && parseFixedPrice(product.price) !== null;
       modalBuyBtn.style.display = canBuy ? "inline-flex" : "none";
       if (modalInquireBtn) {
         modalInquireBtn.classList.toggle("btn-primary", !canBuy);
@@ -428,7 +462,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    if (product.shopUrl && !product.soldOut) {
+    if (product.shopUrl && !soldOut) {
       modalShopBtn.style.display = "inline-flex";
       modalShopBtn.href = safeUrl(product.shopUrl, "#");
     } else {
@@ -453,7 +487,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!activeCheckoutProduct) return;
     const pay = getPaymentsConfig();
     const unitPrice = parseFixedPrice(activeCheckoutProduct.price) || 0;
-    const qtyVal = Math.min(20, Math.max(1, parseInt(chkQty?.value || "1", 10) || 1));
+    const variants = getProductVariants(activeCheckoutProduct);
+    let maxQty = 20;
+    if (variants.length > 0 && chkVariant) {
+      const selName = String(chkVariant.value || "").trim().toLowerCase();
+      const matched = variants.find((v) => v.name.toLowerCase() === selName);
+      if (matched) {
+        maxQty = Math.max(1, matched.qty);
+      }
+    }
+    if (chkQty) {
+      chkQty.max = String(maxQty);
+    }
+    let qtyVal = Math.min(maxQty, Math.max(1, parseInt(chkQty?.value || "1", 10) || 1));
+    if (chkQty && Number(chkQty.value || 1) !== qtyVal) {
+      chkQty.value = String(qtyVal);
+    }
     const fulfillment = chkFulfillment?.value === "shipping" ? "shipping" : "pickup";
 
     if (chkAddressGroup) {
@@ -488,7 +537,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const product = liveProducts.find((p) => p.id === productId);
     if (!product || !checkoutModal) return;
     const unitPrice = parseFixedPrice(product.price);
-    if (unitPrice === null) {
+    if (unitPrice === null || isProductSoldOut(product)) {
       prefillInquiryForProduct(productId);
       return;
     }
@@ -497,6 +546,28 @@ document.addEventListener("DOMContentLoaded", () => {
     activeCheckoutProduct = product;
     const pay = getPaymentsConfig();
     const shipInfo = resolveProductShipping(product, pay, unitPrice);
+    const variants = getProductVariants(product);
+
+    if (chkVariantGroup && chkVariant) {
+      chkVariant.innerHTML = "";
+      if (variants.length > 0) {
+        variants.forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v.name;
+          opt.textContent = v.qty > 0 ? `${v.name} — ${v.qty} in stock` : `${v.name} — Out of Stock`;
+          opt.disabled = v.qty <= 0;
+          chkVariant.appendChild(opt);
+        });
+        const firstInStock = variants.find((v) => v.qty > 0);
+        if (firstInStock) chkVariant.value = firstInStock.name;
+        chkVariant.required = true;
+        chkVariantGroup.style.display = "flex";
+      } else {
+        chkVariant.required = false;
+        chkVariantGroup.style.display = "none";
+      }
+    }
+    if (chkQty) chkQty.value = "1";
 
     if (chkImage) {
       chkImage.src = safeUrl(product.image, "assets/images/crafts-feature.jpg");
@@ -606,6 +677,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target === checkoutModal) closeCheckoutModal();
   });
   chkQty?.addEventListener("input", updateCheckoutSummary);
+  chkVariant?.addEventListener("change", updateCheckoutSummary);
   chkFulfillment?.addEventListener("change", updateCheckoutSummary);
 
   checkoutForm?.addEventListener("submit", async (e) => {
@@ -619,9 +691,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const name = chkName?.value.trim() || "";
     const email = chkEmail?.value.trim() || "";
     const phone = chkPhone?.value.trim() || "";
+    const variantName = chkVariant && chkVariantGroup?.style.display !== "none" ? (chkVariant.value || "").trim() : "";
     const fulfillment = chkFulfillment?.value === "shipping" ? "shipping" : "pickup";
     const shippingAddress = chkAddress?.value.trim() || "";
-    const qty = Math.min(20, Math.max(1, parseInt(chkQty?.value || "1", 10) || 1));
+    const maxAllowed = parseInt(chkQty?.max || "20", 10) || 20;
+    const qty = Math.min(maxAllowed, Math.max(1, parseInt(chkQty?.value || "1", 10) || 1));
     const notes = chkNotes?.value.trim() || "";
     const website = chkWebsite?.value.trim() || "";
 
@@ -645,6 +719,7 @@ document.addEventListener("DOMContentLoaded", () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           productId: activeCheckoutProduct.id,
+          variantName,
           customer: name,
           email,
           phone,
