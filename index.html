@@ -16,7 +16,7 @@
 </head>
 <body>
   <!-- Announcement Strip -->
-  <div class="announcement-bar">
+  <div class="announcement-bar" id="announcementBar">
     <span>
       <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
@@ -34,8 +34,8 @@
       <a href="#top" class="brand-link" aria-label="Legacy Creations Home">
         <img src="assets/logo-monogram.png" alt="LC botanical monogram" class="brand-monogram" />
         <div class="brand-wordmark">
-          <span class="name"><span>Legacy</span> Creations</span>
-          <span class="sub">Arts • Crafts • Apparel</span>
+          <span class="name" id="brandWordmarkName"><span>Legacy</span> Creations</span>
+          <span class="sub" id="navSubtitle">Arts • Crafts • Apparel</span>
         </div>
       </a>
 
@@ -53,7 +53,7 @@
         <button type="button" class="btn btn-secondary cart-nav-btn" id="cartOpenBtn" aria-label="Open shopping cart">
           🛍️ Cart <span class="cart-count-badge" id="cartCountBadge" style="display: none;">0</span>
         </button>
-        <a href="#custom-orders" class="btn btn-primary nav-cta">Request Custom Piece</a>
+        <a href="#custom-orders" class="btn btn-primary nav-cta" id="navCtaBtn">Request Custom Piece</a>
         <button class="mobile-menu-btn" id="mobileMenuOpen" aria-label="Open menu" aria-expanded="false">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="3" y1="7" x2="21" y2="7" />
@@ -80,7 +80,7 @@
         <a href="#our-story">Our Story</a>
         <a href="#markets">Local Markets</a>
       </div>
-      <a href="#custom-orders" class="btn btn-primary" style="margin-top:auto;">Request Custom Piece</a>
+      <a href="#custom-orders" class="btn btn-primary" id="mobileNavCtaBtn" style="margin-top:auto;">Request Custom Piece</a>
     </div>
   </div>
 
@@ -96,14 +96,14 @@
           </p>
 
           <div class="hero-cta-row">
-            <a href="#catalog" class="btn btn-primary">Explore the Catalog</a>
-            <a href="#custom-orders" class="btn btn-secondary">Request a Custom Order</a>
+            <a href="#catalog" class="btn btn-primary" id="heroPrimaryCta">Explore the Catalog</a>
+            <a href="#custom-orders" class="btn btn-secondary" id="heroSecondaryCta">Request a Custom Order</a>
           </div>
         </div>
 
         <div class="hero-visual">
           <div class="hero-frame">
-            <img src="assets/images/hero-atelier.jpg" alt="Legacy Creations studio table with handmade crafts, ceramics, and boutique apparel" />
+            <img id="heroImage" src="assets/images/hero-atelier.jpg" alt="Legacy Creations studio table with handmade crafts, ceramics, and boutique apparel" />
           </div>
           <div class="hero-floating-card">
             <strong id="heroFloatingTitle">Crafted with Care</strong>
@@ -111,6 +111,11 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- Dynamic Promo / Seasonal Banner (hidden unless enabled) -->
+    <section class="promo-banner-wrap" id="promoBannerSection" style="display: none;">
+      <div class="container" id="promoBannerInner"></div>
     </section>
 
     <!-- Botanical Divider -->
@@ -126,13 +131,13 @@
         <div class="section-heading reveal">
           <span class="eyebrow">
             <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
-            What We Create
+            <span id="collectionsEyebrowText">What We Create</span>
           </span>
-          <h2>Three Pillars of Handmade Craft</h2>
-          <p>Explore our studio collections — click any category below to browse featured pieces in our lookbook.</p>
+          <h2 id="collectionsHeading">Three Pillars of Handmade Craft</h2>
+          <p id="collectionsSubtitle">Explore our studio collections — click any category below to browse featured pieces in our lookbook.</p>
         </div>
 
-        <div class="collections-grid">
+        <div class="collections-grid" id="collectionsGrid">
           <article class="collection-card reveal" data-jump-filter="crafts" tabindex="0" role="button">
             <div class="collection-media">
               <img src="assets/images/crafts-feature.jpg" alt="Handmade arts and crafts collection" />
@@ -187,10 +192,10 @@
         <div class="section-heading reveal">
           <span class="eyebrow">
             <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
-            Catalog &amp; Lookbook
+            <span id="catalogEyebrowText">Catalog &amp; Lookbook</span>
           </span>
-          <h2>Featured Studio Pieces</h2>
-          <p>Tap any creation for sizing, materials, and shop links — or click <strong>Inquire</strong> to request a custom version or reserve a piece directly.</p>
+          <h2 id="catalogHeading">Featured Studio Pieces</h2>
+          <p id="catalogSubtitle">Tap any creation for sizing, materials, and shop links — or click Inquire to request a custom version or reserve a piece directly.</p>
         </div>
 
         <div class="catalog-controls" role="tablist" aria-label="Filter catalog by category">
@@ -206,16 +211,23 @@
       </div>
     </section>
 
+    <!-- Dynamic Studio Custom Editorial Sections (hidden unless added in CMS) -->
+    <section class="section" id="customBlocksSection" style="display: none;">
+      <div class="container">
+        <div class="custom-blocks-grid" id="customBlocksGrid"></div>
+      </div>
+    </section>
+
     <!-- Shop & Social Links Hub -->
     <section class="section" id="shop-links">
       <div class="container">
         <div class="section-heading reveal">
           <span class="eyebrow">
             <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
-            Shop &amp; Connect
+            <span id="shopLinksEyebrowText">Shop &amp; Connect</span>
           </span>
-          <h2>Where to Find Legacy Creations</h2>
-          <p>Shop ready-to-ship favorites online, follow along for studio previews, or join our boutique community for seasonal drops.</p>
+          <h2 id="shopLinksHeading">Where to Find Legacy Creations</h2>
+          <p id="shopLinksSubtitle">Shop ready-to-ship favorites online, follow along for studio previews, or join our boutique community for seasonal drops.</p>
         </div>
 
         <div class="shop-links-grid" id="shopLinksGrid">
@@ -230,14 +242,14 @@
         <div class="reveal">
           <span class="eyebrow">
             <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
-            Custom Commissions &amp; Orders
+            <span id="customOrdersEyebrowText">Custom Commissions &amp; Orders</span>
           </span>
-          <h2 style="font-size: clamp(2rem, 3.6vw, 2.9rem); margin-bottom: 0.9rem;">Have Something Special in Mind?</h2>
-          <p style="color: var(--ink-secondary); margin: 0;">
+          <h2 id="customOrdersHeading" style="font-size: clamp(2rem, 3.6vw, 2.9rem); margin-bottom: 0.9rem;">Have Something Special in Mind?</h2>
+          <p id="customOrdersSubtitle" style="color: var(--ink-secondary); margin: 0;">
             Whether you'd like to personalize a piece from our lookbook, order matching apparel for an event, or commission a meaningful handmade gift, we'd love to bring it to life.
           </p>
 
-          <div class="custom-steps">
+          <div class="custom-steps" id="customStepsList">
             <div class="step-item">
               <div class="step-num">1</div>
               <div>
@@ -273,7 +285,7 @@
               <span class="payment-pill">Venmo (<a id="acceptedVenmoLink" href="https://venmo.com/u/LegacyBrands" target="_blank" rel="noopener noreferrer">@LegacyBrands</a>)</span>
               <span class="payment-pill">Debit / Credit Card</span>
             </div>
-            <p class="payment-note">Tap <strong>Buy Now</strong> on any ready-priced piece for instant checkout, or submit a custom request for a tailored invoice.</p>
+            <p class="payment-note" id="customOrdersPaymentNote">Tap Buy Now on any ready-priced piece for instant checkout, or submit a custom request for a tailored invoice.</p>
           </div>
         </div>
 
@@ -362,7 +374,7 @@
       <div class="container story-grid">
         <div class="story-media reveal">
           <div class="story-photo">
-            <img src="assets/images/custom-feature.jpg" alt="Inside the Legacy Creations studio" />
+            <img id="storyImage" src="assets/images/custom-feature.jpg" alt="Inside the Legacy Creations studio" />
           </div>
           <div class="story-seal" aria-hidden="true">
             <img src="assets/logo-monogram.png" alt="" />
@@ -372,7 +384,7 @@
         <div class="story-content reveal">
           <span class="eyebrow">
             <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
-            Our Story
+            <span id="storyEyebrowText">Our Story</span>
           </span>
           <h2 id="storyHeading">Crafted by Hand, Inspired by Warmth &amp; Tradition</h2>
           <p id="storyParagraph1">
@@ -382,7 +394,7 @@
             Every craft piece and garment is thoughtfully curated, stitched, pressed, or finished in small batches. Because we believe the best gifts and keepsakes carry a personal touch, we welcome custom requests and love working directly with our customers.
           </p>
 
-          <div class="story-values">
+          <div class="story-values" id="storyValuesList">
             <div class="value-pill">
               <strong>Small Batch</strong>
               <span>Made slowly with careful attention to detail</span>
@@ -400,16 +412,46 @@
       </div>
     </section>
 
+    <!-- Dynamic Customer Testimonials (hidden unless populated in CMS) -->
+    <section class="section section-alt" id="testimonialsSection" style="display: none;">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">
+            <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+            <span id="testimonialsEyebrowText">Kind Words</span>
+          </span>
+          <h2 id="testimonialsHeading">Loved by Our Community</h2>
+          <p id="testimonialsSubtitle">Notes from customers who have brought Legacy Creations into their homes and wardrobes.</p>
+        </div>
+        <div class="testimonials-grid" id="testimonialsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Dynamic FAQ Section (hidden unless populated in CMS) -->
+    <section class="section" id="faqSection" style="display: none;">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">
+            <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+            <span id="faqEyebrowText">Questions &amp; Care</span>
+          </span>
+          <h2 id="faqHeading">Frequently Asked Questions</h2>
+          <p id="faqSubtitle">Everything you need to know about custom orders, garment care, shipping, and local pickup.</p>
+        </div>
+        <div class="faq-list" id="faqList"></div>
+      </div>
+    </section>
+
     <!-- Local Markets & Pop-Ups -->
     <section class="section section-alt" id="markets">
       <div class="container">
         <div class="section-heading reveal">
           <span class="eyebrow">
             <svg class="sparkle" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
-            Shop In Person
+            <span id="marketsEyebrowText">Shop In Person</span>
           </span>
-          <h2>Upcoming Local Markets &amp; Pop-Ups</h2>
-          <p>Come feel the fabrics, browse one-of-a-kind crafts not listed online, and say hello in person.</p>
+          <h2 id="marketsHeading">Upcoming Local Markets &amp; Pop-Ups</h2>
+          <p id="marketsSubtitle">Come feel the fabrics, browse one-of-a-kind crafts not listed online, and say hello in person.</p>
         </div>
 
         <div class="markets-list" id="marketsList">
@@ -428,7 +470,7 @@
             <div class="footer-monogram-badge">
               <img src="assets/logo-monogram.png" alt="Legacy Creations monogram" />
             </div>
-            <h3>Legacy Creations</h3>
+            <h3 id="footerBrandName">Legacy Creations</h3>
           </div>
           <p id="footerTagline">Handcrafted arts, crafts &amp; boutique apparel made to be treasured.</p>
         </div>

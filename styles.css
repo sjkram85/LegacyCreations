@@ -192,8 +192,8 @@ h1, h2, h3, h4 {
 
 /* Announcement Bar */
 .announcement-bar {
-  background: var(--ink);
-  color: #F9EEDC;
+  background: var(--announcement-bg, var(--ink));
+  color: var(--announcement-text, #F9EEDC);
   font-size: 0.8rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1982,4 +1982,194 @@ h1, h2, h3, h4 {
     padding: 0.45rem 0.75rem;
     font-size: 0.8rem;
   }
+}
+
+/* ==========================================================================
+   Dynamic Editorial CMS Sections (Promo Banner, Custom Blocks, Reviews, FAQ)
+   ========================================================================== */
+
+.promo-banner-wrap {
+  padding: 1.5rem 0 0.5rem;
+}
+
+.promo-banner-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  padding: 1.35rem 1.75rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--bg-warm-white), var(--bg-ivory));
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-soft);
+}
+
+.promo-banner-content {
+  flex: 1;
+  min-width: 240px;
+}
+
+.promo-banner-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.72rem;
+  border-radius: var(--radius-pill);
+  background: var(--terracotta);
+  color: #FFFBF5;
+  margin-bottom: 0.45rem;
+}
+
+.promo-banner-card h3 {
+  font-size: clamp(1.35rem, 2.6vw, 1.8rem);
+  margin-bottom: 0.3rem;
+}
+
+.promo-banner-card p {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 0.95rem;
+}
+
+.custom-blocks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.custom-block-card {
+  background: var(--bg-warm-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+}
+
+.custom-block-media {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--bg-sand);
+}
+
+.custom-block-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.custom-block-body {
+  padding: 1.5rem 1.6rem 1.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  flex: 1;
+}
+
+.custom-block-body h3 {
+  font-size: 1.5rem;
+}
+
+.custom-block-body p {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 1.35rem;
+}
+
+.testimonial-card {
+  background: var(--bg-warm-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.5rem 1.6rem;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.testimonial-quote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-style: italic;
+  line-height: 1.42;
+  color: var(--ink);
+}
+
+.testimonial-author {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.testimonial-author strong {
+  color: var(--terracotta);
+  font-weight: 700;
+}
+
+.faq-list {
+  max-width: 820px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.faq-item {
+  background: var(--bg-warm-white);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.05rem 1.35rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1.02rem;
+  color: var(--ink);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: '+';
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: var(--terracotta);
+  line-height: 1;
+}
+
+.faq-item[open] summary::after {
+  content: '−';
+}
+
+.faq-answer {
+  margin: 0.75rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+  line-height: 1.65;
 }

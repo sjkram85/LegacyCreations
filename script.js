@@ -92,6 +92,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let liveConfig = { ...SITE_CONFIG };
   let liveProducts = Array.isArray(PRODUCTS) ? PRODUCTS.slice() : [];
   let liveMarkets = Array.isArray(MARKETS) ? MARKETS.slice() : [];
+  let livePromoBanner = { enabled: false };
+  let liveFaqs = [];
+  let liveTestimonials = [];
+  let liveCustomBlocks = [];
   let activeFilter = "all";
   let activeProduct = null;
   let activeCheckoutProduct = null;
@@ -209,6 +213,89 @@ document.addEventListener("DOMContentLoaded", () => {
     return fallback;
   }
 
+  function safeCtaHref(raw, fallback = "#custom-orders") {
+    const s = String(raw || "").trim();
+    if (!s) return fallback;
+    if (/^#[a-zA-Z][a-zA-Z0-9_-]{0,60}$/.test(s)) return s;
+    if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(s)) return s;
+    return safeUrl(s, fallback);
+  }
+
+  const THEME_PRESETS = {
+    "warm-editorial": null,
+    "spring-blossom": {
+      bgCream: "#FDF4F5",
+      bgIvory: "#FFF9FA",
+      accent: "#B55B6E",
+      accentDark: "#8F3E50",
+      gold: "#C49A6C",
+      ink: "#332229",
+      announcementBg: "#4A2B36",
+      announcementText: "#FFF4F6"
+    },
+    "autumn-harvest": {
+      bgCream: "#F7EADC",
+      bgIvory: "#FCF6EE",
+      accent: "#9E4722",
+      accentDark: "#783315",
+      gold: "#C2843C",
+      ink: "#2E1F16",
+      announcementBg: "#3D2315",
+      announcementText: "#FAE8D4"
+    },
+    "winter-holiday": {
+      bgCream: "#F5EFE9",
+      bgIvory: "#FCF9F6",
+      accent: "#8B2635",
+      accentDark: "#691925",
+      gold: "#B08D57",
+      ink: "#1E2D24",
+      announcementBg: "#1D3327",
+      announcementText: "#F8F2E8"
+    },
+    "coastal-sage": {
+      bgCream: "#EFF4F1",
+      bgIvory: "#F8FBF9",
+      accent: "#4F7766",
+      accentDark: "#39594B",
+      gold: "#A88C5D",
+      ink: "#1F2F28",
+      announcementBg: "#253830",
+      announcementText: "#F0F6F2"
+    }
+  };
+
+  function isSafeHex(v) {
+    return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(String(v || "").trim());
+  }
+
+  function applyTheme(themeObj) {
+    const rootStyle = document.documentElement.style;
+    const t = themeObj && typeof themeObj === "object" ? themeObj : {};
+    const presetKey = String(t.preset || "warm-editorial").trim().toLowerCase();
+    const preset = THEME_PRESETS[presetKey] || null;
+    const map = [
+      ["--bg-cream", "bgCream"],
+      ["--bg-ivory", "bgIvory"],
+      ["--terracotta", "accent"],
+      ["--terracotta-deep", "accentDark"],
+      ["--gold", "gold"],
+      ["--ink", "ink"],
+      ["--announcement-bg", "announcementBg"],
+      ["--announcement-text", "announcementText"]
+    ];
+    map.forEach(([cssVar, prop]) => {
+      const customVal = isSafeHex(t[prop]) ? String(t[prop]).trim() : "";
+      const presetVal = preset && isSafeHex(preset[prop]) ? preset[prop] : "";
+      const finalVal = customVal || presetVal;
+      if (finalVal) {
+        rootStyle.setProperty(cssVar, finalVal);
+      } else {
+        rootStyle.removeProperty(cssVar);
+      }
+    });
+  }
+
   /* ------------------------------------------------------------------
      1. Populate Site Config Copy & Contact Links
      ------------------------------------------------------------------ */
@@ -217,7 +304,10 @@ document.addEventListener("DOMContentLoaded", () => {
       bag: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
       instagram: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>`,
       facebook: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`,
-      pin: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 0-3.55 19.35c-.06-.82-.11-2.08.02-2.98l.89-3.77s-.22-.45-.22-1.12c0-1.05.61-1.83 1.37-1.83.64 0 .95.48.95 1.06 0 .65-.41 1.62-.63 2.52-.18.75.38 1.37 1.12 1.37 1.34 0 2.38-1.42 2.38-3.46 0-1.81-1.3-3.08-3.16-3.08-2.15 0-3.41 1.61-3.41 3.28 0 .65.25 1.35.56 1.73.06.07.07.14.05.22l-.21.85c-.03.14-.11.17-.25.1-.94-.44-1.53-1.81-1.53-2.91 0-2.37 1.72-4.55 4.97-4.55 2.61 0 4.64 1.86 4.64 4.35 0 2.59-1.64 4.68-3.91 4.68-.76 0-1.48-.4-1.73-.87l-.47 1.8c-.17.66-.63 1.48-.94 1.98A10 10 0 1 0 12 2Z"/></svg>`
+      pin: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 0-3.55 19.35c-.06-.82-.11-2.08.02-2.98l.89-3.77s-.22-.45-.22-1.12c0-1.05.61-1.83 1.37-1.83.64 0 .95.48.95 1.06 0 .65-.41 1.62-.63 2.52-.18.75.38 1.37 1.12 1.37 1.34 0 2.38-1.42 2.38-3.46 0-1.81-1.3-3.08-3.16-3.08-2.15 0-3.41 1.61-3.41 3.28 0 .65.25 1.35.56 1.73.06.07.07.14.05.22l-.21.85c-.03.14-.11.17-.25.1-.94-.44-1.53-1.81-1.53-2.91 0-2.37 1.72-4.55 4.97-4.55 2.61 0 4.64 1.86 4.64 4.35 0 2.59-1.64 4.68-3.91 4.68-.76 0-1.48-.4-1.73-.87l-.47 1.8c-.17.66-.63 1.48-.94 1.98A10 10 0 1 0 12 2Z"/></svg>`,
+      tiktok: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>`,
+      globe: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
+      mail: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`
     };
     return icons[type] || icons.bag;
   }
@@ -227,16 +317,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const directEmailLink = document.getElementById("directEmailLink");
     const footerTagline = document.getElementById("footerTagline");
     const footerLocation = document.getElementById("footerLocation");
+    const footerBrandName = document.getElementById("footerBrandName");
+    const brandWordmarkName = document.getElementById("brandWordmarkName");
     const currentYear = document.getElementById("currentYear");
     const heroHeading = document.getElementById("heroHeading");
     const heroLead = document.getElementById("heroLead");
     const heroFloatingTitle = document.getElementById("heroFloatingTitle");
     const heroFloatingText = document.getElementById("heroFloatingText");
+    const heroImage = document.getElementById("heroImage");
     const storyHeading = document.getElementById("storyHeading");
     const storyP1 = document.getElementById("storyParagraph1");
     const storyP2 = document.getElementById("storyParagraph2");
+    const storyImage = document.getElementById("storyImage");
+    const copy = liveConfig.copy && typeof liveConfig.copy === "object" ? liveConfig.copy : {};
 
     if (announcementText && liveConfig.announcement) announcementText.textContent = liveConfig.announcement;
+    if (brandWordmarkName && liveConfig.brandName) {
+      const parts = String(liveConfig.brandName).trim().split(/\s+/);
+      if (parts.length > 1) {
+        brandWordmarkName.innerHTML = `<span>${escHtml(parts[0])}</span> ${escHtml(parts.slice(1).join(" "))}`;
+      } else {
+        brandWordmarkName.textContent = liveConfig.brandName;
+      }
+    }
+    if (footerBrandName && liveConfig.brandName) footerBrandName.textContent = liveConfig.brandName;
     if (directEmailLink && liveConfig.contactEmail) {
       directEmailLink.textContent = liveConfig.contactEmail;
       directEmailLink.href = `mailto:${liveConfig.contactEmail}`;
@@ -251,9 +355,82 @@ document.addEventListener("DOMContentLoaded", () => {
     if (heroLead && liveConfig.heroLead) heroLead.textContent = liveConfig.heroLead;
     if (heroFloatingTitle && liveConfig.heroFloatingTitle) heroFloatingTitle.textContent = liveConfig.heroFloatingTitle;
     if (heroFloatingText && liveConfig.heroFloatingText) heroFloatingText.textContent = liveConfig.heroFloatingText;
+    if (heroImage && liveConfig.heroImage) {
+      heroImage.src = safeUrl(liveConfig.heroImage, "assets/images/hero-atelier.jpg");
+    }
     if (storyHeading && liveConfig.storyHeading) storyHeading.textContent = liveConfig.storyHeading;
     if (storyP1 && liveConfig.storyParagraph1) storyP1.textContent = liveConfig.storyParagraph1;
     if (storyP2 && liveConfig.storyParagraph2) storyP2.textContent = liveConfig.storyParagraph2;
+    if (storyImage && liveConfig.storyImage) {
+      storyImage.src = safeUrl(liveConfig.storyImage, "assets/images/custom-feature.jpg");
+    }
+
+    const textBindings = [
+      ["navSubtitle", copy.navSubtitle],
+      ["navCtaBtn", copy.navCtaText],
+      ["mobileNavCtaBtn", copy.navCtaText],
+      ["heroPrimaryCta", copy.heroPrimaryCta],
+      ["heroSecondaryCta", copy.heroSecondaryCta],
+      ["collectionsEyebrowText", copy.collectionsEyebrow],
+      ["collectionsHeading", copy.collectionsHeading],
+      ["collectionsSubtitle", copy.collectionsSubtitle],
+      ["catalogEyebrowText", copy.catalogEyebrow],
+      ["catalogHeading", copy.catalogHeading],
+      ["catalogSubtitle", copy.catalogSubtitle],
+      ["shopLinksEyebrowText", copy.shopLinksEyebrow],
+      ["shopLinksHeading", copy.shopLinksHeading],
+      ["shopLinksSubtitle", copy.shopLinksSubtitle],
+      ["customOrdersEyebrowText", copy.customOrdersEyebrow],
+      ["customOrdersHeading", copy.customOrdersHeading],
+      ["customOrdersSubtitle", copy.customOrdersSubtitle],
+      ["customOrdersPaymentNote", copy.customOrdersPaymentNote],
+      ["storyEyebrowText", copy.storyEyebrow],
+      ["marketsEyebrowText", copy.marketsEyebrow],
+      ["marketsHeading", copy.marketsHeading],
+      ["marketsSubtitle", copy.marketsSubtitle],
+      ["faqEyebrowText", copy.faqEyebrow],
+      ["faqHeading", copy.faqHeading],
+      ["faqSubtitle", copy.faqSubtitle],
+      ["testimonialsEyebrowText", copy.testimonialsEyebrow],
+      ["testimonialsHeading", copy.testimonialsHeading],
+      ["testimonialsSubtitle", copy.testimonialsSubtitle]
+    ];
+    textBindings.forEach(([id, val]) => {
+      if (!val) return;
+      const node = document.getElementById(id);
+      if (node) node.textContent = val;
+    });
+
+    const customStepsList = document.getElementById("customStepsList");
+    if (customStepsList && Array.isArray(liveConfig.customSteps) && liveConfig.customSteps.length) {
+      customStepsList.innerHTML = "";
+      liveConfig.customSteps.forEach((step, idx) => {
+        const item = document.createElement("div");
+        item.className = "step-item";
+        item.innerHTML = `
+          <div class="step-num">${idx + 1}</div>
+          <div>
+            <h4>${escHtml(step.title)}</h4>
+            <p>${escHtml(step.description)}</p>
+          </div>
+        `;
+        customStepsList.appendChild(item);
+      });
+    }
+
+    const storyValuesList = document.getElementById("storyValuesList");
+    if (storyValuesList && Array.isArray(liveConfig.storyValues) && liveConfig.storyValues.length) {
+      storyValuesList.innerHTML = "";
+      liveConfig.storyValues.forEach((val) => {
+        const pill = document.createElement("div");
+        pill.className = "value-pill";
+        pill.innerHTML = `
+          <strong>${escHtml(val.title)}</strong>
+          <span>${escHtml(val.text)}</span>
+        `;
+        storyValuesList.appendChild(pill);
+      });
+    }
 
     const pay = getPaymentsConfig();
     const acceptedVenmoLink = document.getElementById("acceptedVenmoLink");
@@ -265,6 +442,158 @@ document.addEventListener("DOMContentLoaded", () => {
       chkVenmoLink.textContent = pay.venmoHandle;
       chkVenmoLink.href = pay.venmoUrl;
     }
+  }
+
+  function renderCollections() {
+    const collectionsGrid = document.getElementById("collectionsGrid");
+    if (!collectionsGrid || !Array.isArray(liveConfig.collections) || !liveConfig.collections.length) return;
+    collectionsGrid.innerHTML = "";
+    liveConfig.collections.forEach((col) => {
+      const card = document.createElement("article");
+      card.className = "collection-card reveal in-view";
+      card.dataset.jumpFilter = col.filter || "all";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.innerHTML = `
+        <div class="collection-media">
+          <img src="${escHtml(safeUrl(col.image, "assets/images/crafts-feature.jpg"))}" alt="${escHtml(col.title)}" />
+        </div>
+        <div class="collection-body">
+          <span class="collection-tag">${escHtml(col.tag)}</span>
+          <h3>${escHtml(col.title)}</h3>
+          <p>${escHtml(col.description)}</p>
+          <span class="collection-link">
+            ${escHtml(col.linkLabel || "Browse Collection")}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </span>
+        </div>
+      `;
+      collectionsGrid.appendChild(card);
+    });
+  }
+
+  function renderPromoBanner() {
+    const section = document.getElementById("promoBannerSection");
+    const inner = document.getElementById("promoBannerInner");
+    if (!section || !inner) return;
+    const sec = liveConfig.sections && typeof liveConfig.sections === "object" ? liveConfig.sections : {};
+    const pb = livePromoBanner && typeof livePromoBanner === "object" ? livePromoBanner : {};
+    if (sec.promoBanner === false || !pb.enabled || (!pb.title && !pb.text)) {
+      section.style.display = "none";
+      inner.innerHTML = "";
+      return;
+    }
+    const href = safeCtaHref(pb.ctaHref, "#catalog");
+    const isExternal = /^https?:\/\//i.test(href);
+    inner.innerHTML = `
+      <div class="promo-banner-card">
+        <div class="promo-banner-content">
+          ${pb.badge ? `<span class="promo-banner-badge">${escHtml(pb.badge)}</span>` : ""}
+          ${pb.title ? `<h3>${escHtml(pb.title)}</h3>` : ""}
+          ${pb.text ? `<p>${escHtml(pb.text)}</p>` : ""}
+        </div>
+        ${pb.ctaLabel ? `<a href="${escHtml(href)}"${isExternal ? ' target="_blank" rel="noopener noreferrer"' : ""} class="btn btn-primary">${escHtml(pb.ctaLabel)}</a>` : ""}
+      </div>
+    `;
+    section.style.display = "block";
+  }
+
+  function renderCustomBlocks() {
+    const section = document.getElementById("customBlocksSection");
+    const grid = document.getElementById("customBlocksGrid");
+    if (!section || !grid) return;
+    const sec = liveConfig.sections && typeof liveConfig.sections === "object" ? liveConfig.sections : {};
+    if (sec.customBlocks === false || !Array.isArray(liveCustomBlocks) || !liveCustomBlocks.length) {
+      section.style.display = "none";
+      grid.innerHTML = "";
+      return;
+    }
+    grid.innerHTML = "";
+    liveCustomBlocks.forEach((b) => {
+      const card = document.createElement("article");
+      card.className = "custom-block-card";
+      const href = b.ctaHref ? safeCtaHref(b.ctaHref, "") : "";
+      const isExternal = href && /^https?:\/\//i.test(href);
+      card.innerHTML = `
+        ${b.image ? `<div class="custom-block-media"><img src="${escHtml(safeUrl(b.image, "assets/images/crafts-feature.jpg"))}" alt="${escHtml(b.title)}" loading="lazy" /></div>` : ""}
+        <div class="custom-block-body">
+          ${b.eyebrow ? `<span class="eyebrow" style="margin-bottom:0;">${escHtml(b.eyebrow)}</span>` : ""}
+          ${b.badge ? `<span class="promo-banner-badge" style="align-self:flex-start;margin-bottom:0;">${escHtml(b.badge)}</span>` : ""}
+          ${b.title ? `<h3>${escHtml(b.title)}</h3>` : ""}
+          ${b.body ? `<p>${escHtml(b.body)}</p>` : ""}
+          ${(b.ctaLabel && href) ? `<div style="margin-top:auto;padding-top:0.5rem;"><a href="${escHtml(href)}"${isExternal ? ' target="_blank" rel="noopener noreferrer"' : ""} class="btn btn-secondary">${escHtml(b.ctaLabel)}</a></div>` : ""}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+    section.style.display = "block";
+  }
+
+  function renderTestimonials() {
+    const section = document.getElementById("testimonialsSection");
+    const grid = document.getElementById("testimonialsGrid");
+    if (!section || !grid) return;
+    const sec = liveConfig.sections && typeof liveConfig.sections === "object" ? liveConfig.sections : {};
+    if (sec.testimonials === false || !Array.isArray(liveTestimonials) || !liveTestimonials.length) {
+      section.style.display = "none";
+      grid.innerHTML = "";
+      return;
+    }
+    grid.innerHTML = "";
+    liveTestimonials.forEach((t) => {
+      const card = document.createElement("article");
+      card.className = "testimonial-card";
+      card.innerHTML = `
+        <blockquote class="testimonial-quote">“${escHtml(t.quote)}”</blockquote>
+        <div class="testimonial-author">
+          <strong>${escHtml(t.author || "Verified Customer")}</strong>
+          ${t.detail ? `<span>${escHtml(t.detail)}</span>` : ""}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+    section.style.display = "block";
+  }
+
+  function renderFaqs() {
+    const section = document.getElementById("faqSection");
+    const list = document.getElementById("faqList");
+    if (!section || !list) return;
+    const sec = liveConfig.sections && typeof liveConfig.sections === "object" ? liveConfig.sections : {};
+    if (sec.faq === false || !Array.isArray(liveFaqs) || !liveFaqs.length) {
+      section.style.display = "none";
+      list.innerHTML = "";
+      return;
+    }
+    list.innerHTML = "";
+    liveFaqs.forEach((f, idx) => {
+      const det = document.createElement("details");
+      det.className = "faq-item";
+      if (idx === 0) det.open = true;
+      det.innerHTML = `
+        <summary>${escHtml(f.question)}</summary>
+        <p class="faq-answer">${escHtml(f.answer)}</p>
+      `;
+      list.appendChild(det);
+    });
+    section.style.display = "block";
+  }
+
+  function applySectionVisibility(sections) {
+    const sec = sections && typeof sections === "object" ? sections : {};
+    const pairs = [
+      ["announcementBar", sec.announcement !== false],
+      ["collections", sec.collections !== false],
+      ["catalog", sec.catalog !== false],
+      ["shop-links", sec.shopLinks !== false],
+      ["custom-orders", sec.customOrders !== false],
+      ["our-story", sec.ourStory !== false],
+      ["markets", sec.markets !== false]
+    ];
+    pairs.forEach(([id, visible]) => {
+      const node = document.getElementById(id);
+      if (node) node.style.display = visible ? "" : "none";
+    });
   }
 
   function isPlaceholderSocialUrl(url) {
@@ -646,10 +975,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (Array.isArray(sitePayload.markets)) {
       liveMarkets = sitePayload.markets;
     }
+    livePromoBanner = sitePayload.promoBanner && typeof sitePayload.promoBanner === "object" ? sitePayload.promoBanner : { enabled: false };
+    liveFaqs = Array.isArray(sitePayload.faqs) ? sitePayload.faqs : [];
+    liveTestimonials = Array.isArray(sitePayload.testimonials) ? sitePayload.testimonials : [];
+    liveCustomBlocks = Array.isArray(sitePayload.customBlocks) ? sitePayload.customBlocks : [];
+
+    applyTheme(liveConfig.theme);
+    applySectionVisibility(liveConfig.sections);
     syncCartWithCatalog();
     renderHeaderAndStory();
+    renderCollections();
+    renderPromoBanner();
     renderLinks();
     renderCatalog(activeFilter);
+    renderCustomBlocks();
+    renderTestimonials();
+    renderFaqs();
     renderMarkets();
     renderCartDrawer();
   }
@@ -667,20 +1008,39 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", () => setActiveFilter(btn.dataset.filter));
   });
 
-  collectionCards.forEach((card) => {
-    const jump = () => {
-      const targetFilter = card.dataset.jumpFilter;
-      setActiveFilter(targetFilter);
-      document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
-    };
-    card.addEventListener("click", jump);
-    card.addEventListener("keydown", (e) => {
+  const collectionsGrid = document.getElementById("collectionsGrid");
+  const jumpToCollectionCard = (card) => {
+    if (!card) return;
+    const targetFilter = card.dataset.jumpFilter;
+    if (!targetFilter) return;
+    setActiveFilter(targetFilter);
+    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+  };
+  if (collectionsGrid) {
+    collectionsGrid.addEventListener("click", (e) => {
+      const card = e.target.closest("[data-jump-filter]");
+      if (card) jumpToCollectionCard(card);
+    });
+    collectionsGrid.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        jump();
+        const card = e.target.closest("[data-jump-filter]");
+        if (card) {
+          e.preventDefault();
+          jumpToCollectionCard(card);
+        }
       }
     });
-  });
+  } else {
+    collectionCards.forEach((card) => {
+      card.addEventListener("click", () => jumpToCollectionCard(card));
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          jumpToCollectionCard(card);
+        }
+      });
+    });
+  }
 
   // Initial local render, then hydrate live from Timeless Centurion Cloud CMS
   cart = loadCartFromStorage();
