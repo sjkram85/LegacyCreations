@@ -530,7 +530,13 @@
     <div class="modal-dialog">
       <button class="modal-close" id="modalClose" aria-label="Close product details">&times;</button>
       <div class="modal-media">
-        <img id="modalImage" src="" alt="" />
+        <div class="modal-media-stage">
+          <img id="modalImage" src="" alt="" />
+          <button type="button" class="modal-gallery-arrow is-prev" id="modalImgPrev" aria-label="Previous photo" style="display: none;">&lsaquo;</button>
+          <button type="button" class="modal-gallery-arrow is-next" id="modalImgNext" aria-label="Next photo" style="display: none;">&rsaquo;</button>
+          <span class="modal-gallery-counter" id="modalImgCounter" style="display: none;"></span>
+        </div>
+        <div class="modal-gallery-thumbs" id="modalGalleryThumbs" style="display: none;"></div>
       </div>
       <div class="modal-body">
         <span class="eyebrow" id="modalCategory" style="margin-bottom: 0;"></span>

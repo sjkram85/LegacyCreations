@@ -15,6 +15,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const productModal = document.getElementById("productModal");
   const modalClose = document.getElementById("modalClose");
   const modalImage = document.getElementById("modalImage");
+  const modalImgPrev = document.getElementById("modalImgPrev");
+  const modalImgNext = document.getElementById("modalImgNext");
+  const modalImgCounter = document.getElementById("modalImgCounter");
+  const modalGalleryThumbs = document.getElementById("modalGalleryThumbs");
   const modalCategory = document.getElementById("modalCategory");
   const modalTitle = document.getElementById("modalTitle");
   const modalPrice = document.getElementById("modalPrice");
@@ -110,6 +114,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let liveCustomBlocks = [];
   let activeFilter = "all";
   let activeProduct = null;
+  let activeModalImages = [];
+  let activeModalImgIdx = 0;
   let activeCheckoutProduct = null;
   let checkoutMode = "single";
 
@@ -123,7 +129,23 @@ document.addEventListener("DOMContentLoaded", () => {
     "Maker's Choice"
   ];
   const cardPersonalizationDrafts = new Map();
+  const cardImageIndices = new Map();
   let cart = [];
+
+  function getProductImages(product) {
+    if (!product || typeof product !== "object") return ["assets/images/crafts-feature.jpg"];
+    const urls = [];
+    const pushIfNew = (raw) => {
+      const cleaned = safeUrl(raw, "");
+      if (cleaned && !urls.includes(cleaned)) urls.push(cleaned);
+    };
+    if (product.image) pushIfNew(product.image);
+    if (Array.isArray(product.images)) {
+      product.images.forEach((u) => pushIfNew(u));
+    }
+    if (!urls.length) urls.push("assets/images/crafts-feature.jpg");
+    return urls.slice(0, 8);
+  }
 
   function isProductPersonalizable(product) {
     return Boolean(product && product.personalizationEnabled);
@@ -1034,11 +1056,25 @@ document.addEventListener("DOMContentLoaded", () => {
         `
         : "";
       const canBuy = getPaymentsConfig().onlineCheckoutEnabled && !isSoldOut && parseFixedPrice(product.price) !== null;
+      const imgs = getProductImages(product);
+      const curImgIdx = Math.max(0, Math.min(imgs.length - 1, cardImageIndices.get(product.id) || 0));
+      cardImageIndices.set(product.id, curImgIdx);
+      const galleryControlsHtml = imgs.length > 1
+        ? `
+          <span class="product-photo-count">${imgs.length} photos</span>
+          <button type="button" class="card-gallery-btn is-prev" data-card-img-prev="${escHtml(product.id)}" aria-label="Previous photo">&lsaquo;</button>
+          <button type="button" class="card-gallery-btn is-next" data-card-img-next="${escHtml(product.id)}" aria-label="Next photo">&rsaquo;</button>
+          <div class="card-gallery-dots" aria-label="Choose photo">
+            ${imgs.map((_, i) => `<button type="button" class="card-gallery-dot${i === curImgIdx ? " active" : ""}" data-card-img-dot="${escHtml(product.id)}:${i}" aria-label="Photo ${i + 1}"></button>`).join("")}
+          </div>
+        `
+        : "";
 
       card.innerHTML = `
         <div class="product-image-wrap" data-open-modal="${escHtml(product.id)}">
-          <img src="${escHtml(safeUrl(product.image, "assets/images/crafts-feature.jpg"))}" alt="${escHtml(product.title)}" loading="lazy" />
+          <img src="${escHtml(imgs[curImgIdx])}" alt="${escHtml(product.title)}" loading="lazy" data-card-img-el="${escHtml(product.id)}" />
           ${badgeHtml}
+          ${galleryControlsHtml}
         </div>
         <div class="product-info">
           <div class="product-meta-row">
@@ -1185,6 +1221,21 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ------------------------------------------------------------------
      6. Quick-View Product Modal & Inquiry Pre-fill
      ------------------------------------------------------------------ */
+  function setModalImageIndex(idx) {
+    if (!activeModalImages.length || !modalImage) return;
+    const len = activeModalImages.length;
+    activeModalImgIdx = ((idx % len) + len) % len;
+    modalImage.src = activeModalImages[activeModalImgIdx];
+    if (modalImgCounter && len > 1) {
+      modalImgCounter.textContent = `${activeModalImgIdx + 1} / ${len}`;
+    }
+    if (modalGalleryThumbs && len > 1) {
+      modalGalleryThumbs.querySelectorAll(".modal-gallery-thumb").forEach((btn, i) => {
+        btn.classList.toggle("active", i === activeModalImgIdx);
+      });
+    }
+  }
+
   function openProductModal(productId, focusVariant = false) {
     const product = liveProducts.find((p) => p.id === productId);
     if (!product || !productModal) return;
@@ -1193,8 +1244,35 @@ document.addEventListener("DOMContentLoaded", () => {
     const soldOut = isProductSoldOut(product);
 
     activeProduct = product;
-    modalImage.src = safeUrl(product.image, "assets/images/crafts-feature.jpg");
+    activeModalImages = getProductImages(product);
+    activeModalImgIdx = Math.max(0, Math.min(activeModalImages.length - 1, cardImageIndices.get(product.id) || 0));
+    modalImage.src = activeModalImages[activeModalImgIdx];
     modalImage.alt = product.title || "";
+
+    const hasMultiImgs = activeModalImages.length > 1;
+    if (modalImgPrev) modalImgPrev.style.display = hasMultiImgs ? "inline-flex" : "none";
+    if (modalImgNext) modalImgNext.style.display = hasMultiImgs ? "inline-flex" : "none";
+    if (modalImgCounter) {
+      modalImgCounter.style.display = hasMultiImgs ? "inline-block" : "none";
+      modalImgCounter.textContent = hasMultiImgs ? `${activeModalImgIdx + 1} / ${activeModalImages.length}` : "";
+    }
+    if (modalGalleryThumbs) {
+      modalGalleryThumbs.innerHTML = "";
+      if (hasMultiImgs) {
+        activeModalImages.forEach((src, i) => {
+          const thumbBtn = document.createElement("button");
+          thumbBtn.type = "button";
+          thumbBtn.className = `modal-gallery-thumb${i === activeModalImgIdx ? " active" : ""}`;
+          thumbBtn.setAttribute("aria-label", `View photo ${i + 1}`);
+          thumbBtn.innerHTML = `<img src="${escHtml(src)}" alt="${escHtml(product.title)} view ${i + 1}" />`;
+          thumbBtn.addEventListener("click", () => setModalImageIndex(i));
+          modalGalleryThumbs.appendChild(thumbBtn);
+        });
+        modalGalleryThumbs.style.display = "flex";
+      } else {
+        modalGalleryThumbs.style.display = "none";
+      }
+    }
     modalCategory.textContent = product.categoryLabel || "";
     modalTitle.textContent = product.title || "";
     modalPrice.textContent = soldOut ? `${product.price} • Sold Out` : (product.price || "");
@@ -1562,7 +1640,42 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  function updateCardGallerySlide(pid, nextIdx) {
+    const prod = liveProducts.find((p) => p.id === pid);
+    if (!prod || !catalogGrid) return;
+    const imgs = getProductImages(prod);
+    if (imgs.length <= 1) return;
+    const normIdx = ((nextIdx % imgs.length) + imgs.length) % imgs.length;
+    cardImageIndices.set(pid, normIdx);
+    const imgEl = catalogGrid.querySelector(`[data-card-img-el="${pid}"]`);
+    if (imgEl) imgEl.src = imgs[normIdx];
+    catalogGrid.querySelectorAll(`[data-card-img-dot^="${pid}:"]`).forEach((dot, i) => {
+      dot.classList.toggle("active", i === normIdx);
+    });
+  }
+
   catalogGrid?.addEventListener("click", (e) => {
+    const prevImgBtn = e.target.closest("[data-card-img-prev]");
+    if (prevImgBtn) {
+      const pid = prevImgBtn.dataset.cardImgPrev;
+      updateCardGallerySlide(pid, (cardImageIndices.get(pid) || 0) - 1);
+      return;
+    }
+    const nextImgBtn = e.target.closest("[data-card-img-next]");
+    if (nextImgBtn) {
+      const pid = nextImgBtn.dataset.cardImgNext;
+      updateCardGallerySlide(pid, (cardImageIndices.get(pid) || 0) + 1);
+      return;
+    }
+    const dotBtn = e.target.closest("[data-card-img-dot]");
+    if (dotBtn) {
+      const raw = String(dotBtn.dataset.cardImgDot || "");
+      const sep = raw.lastIndexOf(":");
+      if (sep > 0) {
+        updateCardGallerySlide(raw.slice(0, sep), parseInt(raw.slice(sep + 1), 10) || 0);
+      }
+      return;
+    }
     const addCartTrigger = e.target.closest("[data-add-cart-id]");
     if (addCartTrigger) {
       const pid = addCartTrigger.dataset.addCartId;
@@ -1635,6 +1748,9 @@ document.addEventListener("DOMContentLoaded", () => {
   chkPersonalizationFont?.addEventListener("change", () => {
     if (activeCheckoutProduct) setPersonalizationDraft(activeCheckoutProduct.id, { font: chkPersonalizationFont.value });
   });
+
+  modalImgPrev?.addEventListener("click", () => setModalImageIndex(activeModalImgIdx - 1));
+  modalImgNext?.addEventListener("click", () => setModalImageIndex(activeModalImgIdx + 1));
 
   modalClose?.addEventListener("click", closeProductModal);
   productModal?.addEventListener("click", (e) => {
