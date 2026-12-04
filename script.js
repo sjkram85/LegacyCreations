@@ -23,6 +23,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalAvailability = document.getElementById("modalAvailability");
   const modalVariantGroup = document.getElementById("modalVariantGroup");
   const modalVariant = document.getElementById("modalVariant");
+  const modalPersonalizationGroup = document.getElementById("modalPersonalizationGroup");
+  const modalPersonalizationLabel = document.getElementById("modalPersonalizationLabel");
+  const modalPersonalizationMode = document.getElementById("modalPersonalizationMode");
+  const modalPersonalizationFields = document.getElementById("modalPersonalizationFields");
+  const modalPersonalizationText = document.getElementById("modalPersonalizationText");
+  const modalPersonalizationFont = document.getElementById("modalPersonalizationFont");
   const modalAddCartBtn = document.getElementById("modalAddCartBtn");
   const modalBuyBtn = document.getElementById("modalBuyBtn");
   const modalInquireBtn = document.getElementById("modalInquireBtn");
@@ -58,6 +64,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const chkSubmitBtn = document.getElementById("chkSubmitBtn");
   const chkVariantGroup = document.getElementById("chkVariantGroup");
   const chkVariant = document.getElementById("chkVariant");
+  const chkPersonalizationGroup = document.getElementById("chkPersonalizationGroup");
+  const chkPersonalizationLabel = document.getElementById("chkPersonalizationLabel");
+  const chkPersonalizationMode = document.getElementById("chkPersonalizationMode");
+  const chkPersonalizationFields = document.getElementById("chkPersonalizationFields");
+  const chkPersonalizationText = document.getElementById("chkPersonalizationText");
+  const chkPersonalizationFont = document.getElementById("chkPersonalizationFont");
 
   // Cart drawer elements
   const cartOpenBtn = document.getElementById("cartOpenBtn");
@@ -102,7 +114,53 @@ document.addEventListener("DOMContentLoaded", () => {
   let checkoutMode = "single";
 
   const CART_STORAGE_KEY = "lc_cart_v1";
+  const DEFAULT_FONT_OPTIONS = [
+    "Script / Calligraphy",
+    "Classic Serif",
+    "Modern Clean Sans",
+    "Hand-Lettered / Playful",
+    "Block / Monogram",
+    "Maker's Choice"
+  ];
+  const cardPersonalizationDrafts = new Map();
   let cart = [];
+
+  function isProductPersonalizable(product) {
+    return Boolean(product && product.personalizationEnabled);
+  }
+
+  function getProductFontOptions(product) {
+    const custom = Array.isArray(product && product.fontOptions)
+      ? product.fontOptions.map((f) => String(f || "").trim()).filter(Boolean)
+      : [];
+    return custom.length ? custom : DEFAULT_FONT_OPTIONS;
+  }
+
+  function getPersonalizationDraft(productId) {
+    return cardPersonalizationDrafts.get(productId) || { mode: "no", text: "", font: "" };
+  }
+
+  function setPersonalizationDraft(productId, patch) {
+    const prev = getPersonalizationDraft(productId);
+    cardPersonalizationDrafts.set(productId, { ...prev, ...patch });
+  }
+
+  function populateFontSelect(selectEl, product, preferredFont = "") {
+    if (!selectEl) return;
+    const fonts = getProductFontOptions(product);
+    selectEl.innerHTML = "";
+    fonts.forEach((fontName) => {
+      const opt = document.createElement("option");
+      opt.value = fontName;
+      opt.textContent = fontName;
+      selectEl.appendChild(opt);
+    });
+    if (preferredFont && fonts.includes(preferredFont)) {
+      selectEl.value = preferredFont;
+    } else if (fonts.length) {
+      selectEl.value = fonts[0];
+    }
+  }
 
   function loadCartFromStorage() {
     try {
@@ -113,6 +171,8 @@ document.addEventListener("DOMContentLoaded", () => {
         .map((c) => ({
           productId: String(c && c.productId ? c.productId : "").trim(),
           variantName: String(c && c.variantName ? c.variantName : "").trim(),
+          personalizationText: String(c && c.personalizationText ? c.personalizationText : "").trim().slice(0, 120),
+          personalizationFont: String(c && c.personalizationFont ? c.personalizationFont : "").trim().slice(0, 60),
           qty: Math.max(1, Math.min(20, Math.trunc(Number(c && c.qty != null ? c.qty : 1))))
         }))
         .filter((c) => Boolean(c.productId));
@@ -681,6 +741,8 @@ document.addEventListener("DOMContentLoaded", () => {
       out.push({
         productId: product.id,
         variantName: variant ? variant.name : "",
+        personalizationText: raw.personalizationText || "",
+        personalizationFont: raw.personalizationText ? (raw.personalizationFont || "") : "",
         qty,
         maxQty,
         unitPrice,
@@ -693,8 +755,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function syncCartWithCatalog() {
     const entries = getCartEntries();
-    cart = entries.map((e) => ({ productId: e.productId, variantName: e.variantName, qty: e.qty }));
+    cart = entries.map((e) => ({
+      productId: e.productId,
+      variantName: e.variantName,
+      personalizationText: e.personalizationText || "",
+      personalizationFont: e.personalizationFont || "",
+      qty: e.qty
+    }));
     saveCartToStorage();
+  }
+
+  function getVariantQtyInCart(productId, variantName, excludeIdx = -1) {
+    const targetVar = String(variantName || "").trim().toLowerCase();
+    return cart.reduce((sum, item, i) => {
+      if (i === excludeIdx || item.productId !== productId) return sum;
+      if (targetVar && String(item.variantName || "").trim().toLowerCase() !== targetVar) return sum;
+      return sum + Math.max(1, Math.trunc(Number(item.qty || 1)));
+    }, 0);
   }
 
   function resolveCartShipping(cartEntries, pay, cartSubtotal) {
@@ -782,11 +859,12 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="cart-item-info">
           <h4 class="cart-item-title">${escHtml(entry.product.title)}</h4>
           ${entry.variantName ? `<div class="cart-item-variant">Color / Style: ${escHtml(entry.variantName)}</div>` : ""}
+          ${entry.personalizationText ? `<div class="cart-item-pers">Personalization: &ldquo;${escHtml(entry.personalizationText)}&rdquo;${entry.personalizationFont ? ` &middot; Font: ${escHtml(entry.personalizationFont)}` : ""}</div>` : ""}
           <div class="cart-item-price">${fmtUsd(entry.unitPrice)} each &middot; <strong>${fmtUsd(lineTotal)}</strong></div>
           <div class="cart-qty-ctrl">
             <button type="button" class="cart-qty-btn" data-cart-dec="${idx}" aria-label="Decrease quantity">&minus;</button>
             <strong style="min-width:20px;text-align:center;font-size:0.86rem;">${entry.qty}</strong>
-            <button type="button" class="cart-qty-btn" data-cart-inc="${idx}" ${entry.qty >= entry.maxQty ? "disabled" : ""} aria-label="Increase quantity">+</button>
+            <button type="button" class="cart-qty-btn" data-cart-inc="${idx}" ${getVariantQtyInCart(entry.productId, entry.variantName) >= entry.maxQty ? "disabled" : ""} aria-label="Increase quantity">+</button>
             <button type="button" class="cart-remove-btn" data-cart-rm="${idx}">Remove</button>
           </div>
         </div>
@@ -811,7 +889,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.style.overflow = "";
   }
 
-  function addToCart(productId, variantName = "", qty = 1) {
+  function addToCart(productId, variantName = "", qty = 1, personalization = null) {
     const product = liveProducts.find((p) => p.id === productId && !p.hidden);
     if (!product || isProductSoldOut(product)) return false;
     const unitPrice = parseFixedPrice(product.price);
@@ -836,20 +914,33 @@ document.addEventListener("DOMContentLoaded", () => {
       maxQty = Math.max(1, matched.qty);
     }
 
+    const pText = personalization && personalization.text ? String(personalization.text).trim().slice(0, 120) : "";
+    const pFont = pText && personalization && personalization.font ? String(personalization.font).trim().slice(0, 60) : "";
+
     const addQty = Math.max(1, Math.trunc(Number(qty || 1)));
-    const existingIdx = cart.findIndex(
-      (c) => c.productId === product.id && String(c.variantName || "").toLowerCase() === chosenVariant.toLowerCase()
-    );
+    const inCartVariantQty = variants.length > 0 ? getVariantQtyInCart(product.id, chosenVariant) : 0;
+    if (variants.length > 0 && inCartVariantQty + addQty > maxQty) {
+      alert(`Only ${maxQty} total in stock for "${chosenVariant || product.title}".`);
+      openCartDrawer();
+      return false;
+    }
+
+    const existingIdx = cart.findIndex((c) => (
+      c.productId === product.id &&
+      String(c.variantName || "").toLowerCase() === chosenVariant.toLowerCase() &&
+      String(c.personalizationText || "").toLowerCase() === pText.toLowerCase() &&
+      String(c.personalizationFont || "").toLowerCase() === pFont.toLowerCase()
+    ));
     if (existingIdx >= 0) {
-      const nextQty = Math.min(maxQty, cart[existingIdx].qty + addQty);
-      if (cart[existingIdx].qty >= maxQty) {
-        alert(`Only ${maxQty} left in stock for "${chosenVariant || product.title}".`);
-        openCartDrawer();
-        return false;
-      }
-      cart[existingIdx].qty = nextQty;
+      cart[existingIdx].qty = Math.min(20, cart[existingIdx].qty + addQty);
     } else {
-      cart.push({ productId: product.id, variantName: chosenVariant, qty: Math.min(maxQty, addQty) });
+      cart.push({
+        productId: product.id,
+        variantName: chosenVariant,
+        personalizationText: pText,
+        personalizationFont: pFont,
+        qty: Math.min(maxQty, addQty)
+      });
     }
     saveCartToStorage();
     renderCartDrawer();
@@ -865,7 +956,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (nextQty <= 0) {
       cart.splice(idx, 1);
     } else {
-      cart[idx].qty = Math.min(target.maxQty, nextQty);
+      const variants = getProductVariants(target.product);
+      if (variants.length > 0) {
+        const otherQty = getVariantQtyInCart(target.productId, target.variantName, idx);
+        const allowedForRow = Math.max(1, target.maxQty - otherQty);
+        cart[idx].qty = Math.min(allowedForRow, nextQty);
+      } else {
+        cart[idx].qty = Math.min(target.maxQty, nextQty);
+      }
     }
     saveCartToStorage();
     renderCartDrawer();
@@ -914,6 +1012,27 @@ document.addEventListener("DOMContentLoaded", () => {
             : `<span style="text-decoration:line-through;opacity:0.65">${escHtml(v.name)} (Out)</span>`
         )).join(" · ")}</p>`
         : "";
+      const canPersonalize = isProductPersonalizable(product) && !isSoldOut;
+      const persDraft = getPersonalizationDraft(product.id);
+      const fonts = canPersonalize ? getProductFontOptions(product) : [];
+      const selectedFont = persDraft.font && fonts.includes(persDraft.font) ? persDraft.font : (fonts[0] || "");
+      const personalizeHtml = canPersonalize
+        ? `
+          <div class="card-personalize-box">
+            <label for="card-pers-mode-${escHtml(product.id)}">${escHtml(product.personalizationLabel || "Personalization Request")}</label>
+            <select id="card-pers-mode-${escHtml(product.id)}" data-card-pers-mode="${escHtml(product.id)}">
+              <option value="no"${persDraft.mode !== "yes" ? " selected" : ""}>No personalization</option>
+              <option value="yes"${persDraft.mode === "yes" ? " selected" : ""}>Add personalization (name or phrase)</option>
+            </select>
+            <div class="card-personalize-fields" data-card-pers-fields="${escHtml(product.id)}" style="display:${persDraft.mode === "yes" ? "flex" : "none"};">
+              <input type="text" data-card-pers-text="${escHtml(product.id)}" maxlength="80" value="${escHtml(persDraft.text || "")}" placeholder="Name or phrase (e.g., Sarah)" aria-label="Personalization name or phrase" />
+              <select data-card-pers-font="${escHtml(product.id)}" aria-label="Font preference">
+                ${fonts.map((f) => `<option value="${escHtml(f)}"${f === selectedFont ? " selected" : ""}>Font: ${escHtml(f)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+        `
+        : "";
       const canBuy = getPaymentsConfig().onlineCheckoutEnabled && !isSoldOut && parseFixedPrice(product.price) !== null;
 
       card.innerHTML = `
@@ -929,6 +1048,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <h3 data-open-modal="${escHtml(product.id)}">${escHtml(product.title)}</h3>
           <p>${escHtml(product.shortDesc)}</p>
           ${variantsSummary}
+          ${personalizeHtml}
           <div class="product-actions">
             <button type="button" class="btn btn-secondary" data-open-modal="${escHtml(product.id)}">Details</button>
             ${canBuy
@@ -1104,6 +1224,22 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    if (modalPersonalizationGroup && modalPersonalizationMode && modalPersonalizationFields) {
+      if (isProductPersonalizable(product) && !soldOut) {
+        const draft = getPersonalizationDraft(product.id);
+        if (modalPersonalizationLabel) {
+          modalPersonalizationLabel.textContent = product.personalizationLabel || "Personalization Request";
+        }
+        modalPersonalizationMode.value = draft.mode === "yes" ? "yes" : "no";
+        if (modalPersonalizationText) modalPersonalizationText.value = draft.text || "";
+        populateFontSelect(modalPersonalizationFont, product, draft.font);
+        modalPersonalizationFields.style.display = draft.mode === "yes" ? "flex" : "none";
+        modalPersonalizationGroup.style.display = "flex";
+      } else {
+        modalPersonalizationGroup.style.display = "none";
+      }
+    }
+
     const canBuy = getPaymentsConfig().onlineCheckoutEnabled && !soldOut && parseFixedPrice(product.price) !== null;
     if (modalAddCartBtn) {
       modalAddCartBtn.style.display = canBuy ? "inline-flex" : "none";
@@ -1272,6 +1408,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (chkQty) chkQty.value = "1";
 
+    if (chkPersonalizationGroup && chkPersonalizationMode && chkPersonalizationFields) {
+      if (isProductPersonalizable(product)) {
+        const draft = getPersonalizationDraft(product.id);
+        if (chkPersonalizationLabel) {
+          chkPersonalizationLabel.textContent = product.personalizationLabel || "Personalization Request";
+        }
+        chkPersonalizationMode.value = draft.mode === "yes" ? "yes" : "no";
+        if (chkPersonalizationText) chkPersonalizationText.value = draft.text || "";
+        populateFontSelect(chkPersonalizationFont, product, draft.font);
+        chkPersonalizationFields.style.display = draft.mode === "yes" ? "flex" : "none";
+        chkPersonalizationGroup.style.display = "flex";
+      } else {
+        chkPersonalizationGroup.style.display = "none";
+      }
+    }
+
     if (chkImage) {
       chkImage.src = safeUrl(product.image, "assets/images/crafts-feature.jpg");
       chkImage.alt = product.title || "";
@@ -1307,6 +1459,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (chkSinglePreview) chkSinglePreview.style.display = "none";
     if (chkVariantGroup) chkVariantGroup.style.display = "none";
     if (chkVariant) chkVariant.required = false;
+    if (chkPersonalizationGroup) chkPersonalizationGroup.style.display = "none";
     if (chkQtyGroup) chkQtyGroup.style.display = "none";
 
     if (chkCartList) {
@@ -1320,6 +1473,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <div style="flex:1;min-width:0;">
             <div style="font-weight:700;font-size:0.86rem;color:var(--ink);">${escHtml(e.product.title)}</div>
             <div style="font-size:0.76rem;color:var(--ink-secondary);">${e.variantName ? `${escHtml(e.variantName)} &middot; ` : ""}Qty ${e.qty} &times; ${fmtUsd(e.unitPrice)}</div>
+            ${e.personalizationText ? `<div style="font-size:0.74rem;color:var(--terracotta-deep);">Personalization: &ldquo;${escHtml(e.personalizationText)}&rdquo;${e.personalizationFont ? ` (${escHtml(e.personalizationFont)})` : ""}</div>` : ""}
           </div>
           <strong style="font-size:0.88rem;color:var(--terracotta);">${fmtUsd(lineTotal)}</strong>
         `;
@@ -1376,16 +1530,57 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => document.getElementById("inqName")?.focus(), 450);
   }
 
+  catalogGrid?.addEventListener("change", (e) => {
+    const modeSel = e.target.closest("[data-card-pers-mode]");
+    if (modeSel) {
+      const pid = modeSel.dataset.cardPersMode;
+      const modeVal = modeSel.value === "yes" ? "yes" : "no";
+      const prod = liveProducts.find((p) => p.id === pid);
+      const fonts = getProductFontOptions(prod);
+      const curFontEl = catalogGrid.querySelector(`[data-card-pers-font="${pid}"]`);
+      const fieldsWrap = catalogGrid.querySelector(`[data-card-pers-fields="${pid}"]`);
+      setPersonalizationDraft(pid, {
+        mode: modeVal,
+        font: curFontEl ? curFontEl.value : (fonts[0] || "")
+      });
+      if (fieldsWrap) fieldsWrap.style.display = modeVal === "yes" ? "flex" : "none";
+      if (modeVal === "yes") {
+        catalogGrid.querySelector(`[data-card-pers-text="${pid}"]`)?.focus();
+      }
+      return;
+    }
+    const fontSel = e.target.closest("[data-card-pers-font]");
+    if (fontSel) {
+      setPersonalizationDraft(fontSel.dataset.cardPersFont, { font: fontSel.value });
+    }
+  });
+
+  catalogGrid?.addEventListener("input", (e) => {
+    const textIn = e.target.closest("[data-card-pers-text]");
+    if (textIn) {
+      setPersonalizationDraft(textIn.dataset.cardPersText, { text: textIn.value });
+    }
+  });
+
   catalogGrid?.addEventListener("click", (e) => {
     const addCartTrigger = e.target.closest("[data-add-cart-id]");
     if (addCartTrigger) {
       const pid = addCartTrigger.dataset.addCartId;
       const prod = liveProducts.find((p) => p.id === pid);
       const variants = getProductVariants(prod);
+      const draft = getPersonalizationDraft(pid);
       if (variants.length > 0) {
         openProductModal(pid, true);
       } else {
-        addToCart(pid, "", 1);
+        if (isProductPersonalizable(prod) && draft.mode === "yes" && !String(draft.text || "").trim()) {
+          alert("Please enter the name or phrase you would like personalized.");
+          catalogGrid.querySelector(`[data-card-pers-text="${pid}"]`)?.focus();
+          return;
+        }
+        const pers = isProductPersonalizable(prod) && draft.mode === "yes"
+          ? { text: draft.text, font: draft.font || getProductFontOptions(prod)[0] || "" }
+          : null;
+        addToCart(pid, "", 1, pers);
       }
       return;
     }
@@ -1405,6 +1600,42 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  modalPersonalizationMode?.addEventListener("change", () => {
+    const isYes = modalPersonalizationMode.value === "yes";
+    if (modalPersonalizationFields) modalPersonalizationFields.style.display = isYes ? "flex" : "none";
+    if (activeProduct) {
+      setPersonalizationDraft(activeProduct.id, {
+        mode: isYes ? "yes" : "no",
+        font: modalPersonalizationFont ? modalPersonalizationFont.value : ""
+      });
+    }
+    if (isYes) modalPersonalizationText?.focus();
+  });
+  modalPersonalizationText?.addEventListener("input", () => {
+    if (activeProduct) setPersonalizationDraft(activeProduct.id, { text: modalPersonalizationText.value });
+  });
+  modalPersonalizationFont?.addEventListener("change", () => {
+    if (activeProduct) setPersonalizationDraft(activeProduct.id, { font: modalPersonalizationFont.value });
+  });
+
+  chkPersonalizationMode?.addEventListener("change", () => {
+    const isYes = chkPersonalizationMode.value === "yes";
+    if (chkPersonalizationFields) chkPersonalizationFields.style.display = isYes ? "flex" : "none";
+    if (activeCheckoutProduct) {
+      setPersonalizationDraft(activeCheckoutProduct.id, {
+        mode: isYes ? "yes" : "no",
+        font: chkPersonalizationFont ? chkPersonalizationFont.value : ""
+      });
+    }
+    if (isYes) chkPersonalizationText?.focus();
+  });
+  chkPersonalizationText?.addEventListener("input", () => {
+    if (activeCheckoutProduct) setPersonalizationDraft(activeCheckoutProduct.id, { text: chkPersonalizationText.value });
+  });
+  chkPersonalizationFont?.addEventListener("change", () => {
+    if (activeCheckoutProduct) setPersonalizationDraft(activeCheckoutProduct.id, { font: chkPersonalizationFont.value });
+  });
+
   modalClose?.addEventListener("click", closeProductModal);
   productModal?.addEventListener("click", (e) => {
     if (e.target === productModal) closeProductModal();
@@ -1412,11 +1643,32 @@ document.addEventListener("DOMContentLoaded", () => {
   modalAddCartBtn?.addEventListener("click", () => {
     if (!activeProduct) return;
     const chosen = modalVariant && modalVariantGroup?.style.display !== "none" ? (modalVariant.value || "") : "";
-    const ok = addToCart(activeProduct.id, chosen, 1);
+    let pers = null;
+    if (modalPersonalizationGroup && modalPersonalizationGroup.style.display !== "none" && modalPersonalizationMode?.value === "yes") {
+      const pText = modalPersonalizationText ? modalPersonalizationText.value.trim() : "";
+      if (!pText) {
+        alert("Please enter the name or phrase you would like personalized.");
+        modalPersonalizationText?.focus();
+        return;
+      }
+      pers = {
+        text: pText,
+        font: modalPersonalizationFont ? modalPersonalizationFont.value : ""
+      };
+    }
+    const ok = addToCart(activeProduct.id, chosen, 1, pers);
     if (ok) closeProductModal();
   });
   modalBuyBtn?.addEventListener("click", () => {
     if (!activeProduct) return;
+    if (modalPersonalizationGroup && modalPersonalizationGroup.style.display !== "none" && modalPersonalizationMode?.value === "yes") {
+      const pText = modalPersonalizationText ? modalPersonalizationText.value.trim() : "";
+      if (!pText) {
+        alert("Please enter the name or phrase you would like personalized.");
+        modalPersonalizationText?.focus();
+        return;
+      }
+    }
     const chosen = modalVariant && modalVariantGroup?.style.display !== "none" ? (modalVariant.value || "") : "";
     openCheckoutModal(activeProduct.id, chosen);
   });
@@ -1484,6 +1736,21 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    let singlePersText = "";
+    let singlePersFont = "";
+    if (checkoutMode === "single" && chkPersonalizationGroup && chkPersonalizationGroup.style.display !== "none" && chkPersonalizationMode?.value === "yes") {
+      singlePersText = chkPersonalizationText ? chkPersonalizationText.value.trim() : "";
+      singlePersFont = chkPersonalizationFont ? chkPersonalizationFont.value.trim() : "";
+      if (!singlePersText) {
+        if (chkError) {
+          chkError.textContent = "Please enter the name or phrase you would like personalized.";
+          chkError.style.display = "block";
+        }
+        chkPersonalizationText?.focus();
+        return;
+      }
+    }
+
     if (chkSubmitBtn) {
       chkSubmitBtn.disabled = true;
       chkSubmitBtn.textContent = "Preparing Secure Checkout...";
@@ -1494,6 +1761,8 @@ document.addEventListener("DOMContentLoaded", () => {
         items: cartEntriesNow.map((entry) => ({
           productId: entry.product.id,
           variantName: entry.variantName || "",
+          personalizationText: entry.personalizationText || "",
+          personalizationFont: entry.personalizationFont || "",
           qty: entry.qty
         })),
         customer: name,
@@ -1507,6 +1776,8 @@ document.addEventListener("DOMContentLoaded", () => {
       : {
         productId: activeCheckoutProduct.id,
         variantName: chkVariant && chkVariantGroup?.style.display !== "none" ? (chkVariant.value || "").trim() : "",
+        personalizationText: singlePersText,
+        personalizationFont: singlePersFont,
         customer: name,
         email,
         phone,

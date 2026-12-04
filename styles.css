@@ -2173,3 +2173,58 @@ h1, h2, h3, h4 {
   font-size: 0.94rem;
   line-height: 1.65;
 }
+
+/* Product Personalization Dropdowns (Card, Quick-View & Checkout) */
+.card-personalize-box {
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-ivory);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.card-personalize-box label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+}
+
+.card-personalize-box select,
+.card-personalize-box input[type="text"] {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-warm-white);
+  color: var(--ink);
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+.card-personalize-box select:focus,
+.card-personalize-box input[type="text"]:focus {
+  outline: 2px solid rgba(168, 93, 56, 0.25);
+  border-color: var(--terracotta);
+}
+
+.card-personalize-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+}
+
+.cart-item-pers {
+  font-size: 0.78rem;
+  color: var(--terracotta-deep);
+  background: rgba(168, 93, 56, 0.08);
+  border: 1px solid rgba(168, 93, 56, 0.2);
+  border-radius: 6px;
+  padding: 0.28rem 0.48rem;
+  margin-top: 0.25rem;
+}

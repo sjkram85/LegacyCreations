@@ -545,6 +545,18 @@
           <label for="modalVariant">Choose Color / Style</label>
           <select id="modalVariant"></select>
         </div>
+        <div class="card-personalize-box" id="modalPersonalizationGroup" style="display: none; margin-bottom: 0.9rem;">
+          <label for="modalPersonalizationMode" id="modalPersonalizationLabel">Personalization Request</label>
+          <select id="modalPersonalizationMode">
+            <option value="no">No personalization</option>
+            <option value="yes">Add personalization (name or phrase)</option>
+          </select>
+          <div class="card-personalize-fields" id="modalPersonalizationFields" style="display: none;">
+            <input type="text" id="modalPersonalizationText" maxlength="80" placeholder="Name or phrase (e.g., Sarah, Notes &amp; Dreams)" />
+            <label for="modalPersonalizationFont">Font Preference</label>
+            <select id="modalPersonalizationFont"></select>
+          </div>
+        </div>
         <div class="modal-actions">
           <button type="button" class="btn btn-primary" id="modalAddCartBtn" style="display: none;">Add to Cart</button>
           <button type="button" class="btn btn-secondary" id="modalBuyBtn">Buy Now &mdash; PayPal / Venmo / Card</button>
@@ -584,6 +596,18 @@
             <div class="form-group full" id="chkVariantGroup" style="display: none;">
               <label for="chkVariant">Color / Style *</label>
               <select id="chkVariant"></select>
+            </div>
+            <div class="form-group full card-personalize-box" id="chkPersonalizationGroup" style="display: none;">
+              <label for="chkPersonalizationMode" id="chkPersonalizationLabel">Personalization Request</label>
+              <select id="chkPersonalizationMode">
+                <option value="no">No personalization</option>
+                <option value="yes">Add personalization (name or phrase)</option>
+              </select>
+              <div class="card-personalize-fields" id="chkPersonalizationFields" style="display: none;">
+                <input type="text" id="chkPersonalizationText" maxlength="80" placeholder="Name or phrase (e.g., Sarah, Notes &amp; Dreams)" />
+                <label for="chkPersonalizationFont">Font Preference</label>
+                <select id="chkPersonalizationFont"></select>
+              </div>
             </div>
             <div class="form-group">
               <label for="chkQty">Quantity</label>
