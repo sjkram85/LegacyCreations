@@ -34,9 +34,9 @@ const SITE_CONFIG = {
     },
     {
       name: "Instagram",
-      handle: "@legacycreations",
+      handle: "@legacycreationsbyck",
       description: "Behind-the-scenes studio peeks, new fabric arrivals, and first dibs on one-of-a-kind drops.",
-      url: "https://www.instagram.com",
+      url: "https://www.instagram.com/legacycreationsbyck",
       badge: "New Drops",
       icon: "instagram"
     },
@@ -44,7 +44,7 @@ const SITE_CONFIG = {
       name: "Facebook",
       handle: "Legacy Creations Boutique",
       description: "Join our community for live previews, seasonal giveaways, and local market announcements.",
-      url: "https://www.facebook.com",
+      url: "https://www.facebook.com/profile.php?id=61597012825066",
       badge: "Community",
       icon: "facebook"
     },

@@ -267,25 +267,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function isPlaceholderSocialUrl(url) {
+    return /^https?:\/\/(www\.)?(etsy|instagram|facebook|pinterest)\.com\/?$/i.test(String(url || "").trim());
+  }
+
   function renderLinks() {
-    if (heroQuickLinks) {
-      heroQuickLinks.innerHTML = '<span class="hero-quick-links-label">Also Find Us On</span>';
-    }
     if (shopLinksGrid) shopLinksGrid.innerHTML = "";
     if (footerShopLinks) footerShopLinks.innerHTML = "";
 
-    const links = Array.isArray(liveConfig.shopLinks) ? liveConfig.shopLinks : [];
+    const rawLinks = Array.isArray(liveConfig.shopLinks) ? liveConfig.shopLinks : [];
+    const configuredLinks = rawLinks.filter((link) => link && !isPlaceholderSocialUrl(link.url));
+    const links = configuredLinks.length ? configuredLinks : rawLinks;
+
     links.forEach((link) => {
       const href = safeUrl(link.url, "https://legacycomputingservices.com");
-      if (heroQuickLinks) {
-        const pill = document.createElement("a");
-        pill.href = href;
-        pill.target = "_blank";
-        pill.rel = "noopener noreferrer";
-        pill.className = "quick-pill";
-        pill.innerHTML = `${escHtml(link.name)} <span aria-hidden="true">&nearr;</span>`;
-        heroQuickLinks.appendChild(pill);
-      }
       if (shopLinksGrid) {
         const card = document.createElement("a");
         card.href = href;
@@ -304,17 +299,20 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
         shopLinksGrid.appendChild(card);
       }
-      if (footerShopLinks) {
-        const li = document.createElement("li");
-        li.innerHTML = `<a href="${escHtml(href)}" target="_blank" rel="noopener noreferrer">${escHtml(link.name)} (${escHtml(link.handle)})</a>`;
-        footerShopLinks.appendChild(li);
-      }
     });
 
-    if (footerShopLinks && liveConfig.contactEmail) {
-      const emailLi = document.createElement("li");
-      emailLi.innerHTML = `<a href="mailto:${escHtml(liveConfig.contactEmail)}">${escHtml(liveConfig.contactEmail)}</a>`;
-      footerShopLinks.appendChild(emailLi);
+    if (footerShopLinks) {
+      if (liveConfig.contactEmail) {
+        const emailLi = document.createElement("li");
+        emailLi.innerHTML = `<a href="mailto:${escHtml(liveConfig.contactEmail)}">${escHtml(liveConfig.contactEmail)}</a>`;
+        footerShopLinks.appendChild(emailLi);
+      }
+      const hubLi = document.createElement("li");
+      hubLi.innerHTML = `<a href="#shop-links">Social Media Hub</a>`;
+      footerShopLinks.appendChild(hubLi);
+      const customLi = document.createElement("li");
+      customLi.innerHTML = `<a href="#custom-orders">Request a Custom Piece</a>`;
+      footerShopLinks.appendChild(customLi);
     }
   }
 

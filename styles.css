@@ -811,8 +811,10 @@ h1, h2, h3, h4 {
 /* Shop Links Hub */
 .shop-links-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 1.35rem;
+  max-width: 960px;
+  margin-inline: auto;
 }
 
 .shop-link-card {
